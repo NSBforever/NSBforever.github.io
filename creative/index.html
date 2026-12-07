@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SaiBaba — Video Editor & Content Producer</title>
+  <meta name="description" content="Creative portfolio of Nagi Reddy SaiBaba: reels, advertisements and cinematic edits.">
+  <meta name="theme-color" content="#0B0A09">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --yellow: #F7C600; --amber: #F2AE1C; --ink: #0B0A09; --cream: #F4E7D4;
+      --label: #F5A623; --white: #F4F1EA;
+      --display: 'Anton', Impact, sans-serif; --bebas: 'Bebas Neue', 'Anton', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace; --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Inter', system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--ink); }
+    html.lenis, html.lenis body { height: auto; }
+    body { font: 400 15px/1.5 var(--sans); color: var(--white); background: var(--ink); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    body.is-loading { overflow: hidden; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    a { color: inherit; text-decoration: none; }
+    .mono { font: 500 clamp(9px, .62vw, 12px)/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+    :focus-visible { outline: 2px solid var(--label); outline-offset: 3px; }
+
+    /* ---------- 1. Loader: name with one letter cycling through frames ---------- */
+    .loader { position: fixed; inset: 0; z-index: 100; background: #050505; display: grid; place-items: end center; padding-bottom: 14vh; }
+    .loader__name { display: flex; align-items: center; font: 600 clamp(28px, 2.6vw, 52px)/1 var(--sans); letter-spacing: .02em; color: #fff; }
+    .loader__slot { position: relative; width: .72em; height: .78em; margin: 0 .03em; }
+    .loader__slot img { position: absolute; inset: 0; filter: contrast(1.2) saturate(1.3); }
+    .loader__slot .ch { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
+    .skip { position: absolute; top: 22px; right: 26px; padding: 5px 11px; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; background: none; color: #fff; cursor: pointer; }
+
+    /* ---------- Nav ---------- */
+    .nav { position: fixed; inset: 0 0 auto; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px 26px; color: var(--ink); transition: color .35s; }
+    .nav[data-theme="dark"] { color: var(--white); }
+    .nav__brand { display: flex; gap: 14px; }
+    .nav__brand b { font-weight: 500; }
+    .nav__tc { display: flex; gap: 10px; align-items: center; }
+    .nav__tc i { width: 6px; height: 6px; border-radius: 50%; background: #E3262E; animation: blink 1s steps(2) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .nav__links { display: flex; justify-content: flex-end; gap: clamp(12px, 1.6vw, 30px); list-style: none; }
+    .nav__links a { opacity: .85; } .nav__links a:hover { opacity: 1; color: var(--label); }
+
+    /* ---------- 2. Hero ---------- */
+    .hero { height: 100vh; position: relative; }
+    .hero__card { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 0;
+      background: radial-gradient(120% 90% at 50% 45%, #FFD60A 0%, var(--yellow) 45%, #EFA300 100%); }
+    .hero__word { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; overflow: hidden;
+      font: 400 24.6vw/1 var(--display); letter-spacing: -.012em; color: var(--ink); transform: scaleY(1.32); }
+    .hero__word span { display: inline-block; }
+    .hero__cut { position: absolute; left: 50%; bottom: 0; height: 92vh; width: auto; translate: -50% 0; object-fit: contain; filter: drop-shadow(0 24px 40px rgba(0,0,0,.25)); }
+
+    /* ---------- 3. Frames grid (barrel scroll) ---------- */
+    .frames { padding: 10px; perspective: 900px; background: var(--ink); }
+    /* Justified rows: each tile's width follows its photo's ratio, so a row shares one height and nothing is cropped */
+    .frames__row { display: flex; gap: 10px; margin-bottom: 10px; transform-style: preserve-3d; }
+    .frames__row figure { flex: var(--r) 1 0; aspect-ratio: var(--r); border-radius: 14px; overflow: hidden; background: #1a1816; }
+
+    /* ---------- 4. Work panels ---------- */
+    .work { background: var(--ink); padding: 10vh 0 20vh; }
+    .panel { min-height: 100vh; display: grid; place-items: center; }
+    .panel__inner { width: min(58vw, 1100px); }
+    .panel__head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 10px; }
+    .panel__label { font: 400 clamp(22px, 2.3vw, 44px)/1 var(--display); color: var(--label); letter-spacing: .01em; }
+    .panel__tag { color: var(--label); }
+    .panel__card { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #111; }
+    .panel__card img { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+    .panel__card:hover img { transform: scale(1.04); }
+    .panel__card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.75) 0 14%, transparent 34%), linear-gradient(0deg, rgba(0,0,0,.55), transparent 45%); }
+    .panel__side { position: absolute; z-index: 1; left: 3.2%; top: 7%; color: #fff; display: grid; gap: 6px; max-width: 11%; }
+    .panel__side b { font: 400 clamp(22px, 2.4vw, 46px)/.9 var(--display); color: #E3262E; }
+    .panel__title { position: absolute; z-index: 1; left: 0; right: 0; bottom: 6%; text-align: center; }
+    .panel__kicker { display: block; color: #fff; letter-spacing: .5em; margin-bottom: .4em; }
+    .panel__big { font: 400 clamp(40px, 7.4vw, 150px)/.9 var(--display); letter-spacing: .01em; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
+    .play { position: absolute; z-index: 2; left: 50%; top: 58%; translate: -50% -50%; width: clamp(44px, 3.6vw, 68px); aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; transition: scale .3s; }
+    .play::before { content: ""; margin-left: 12%; border-left: 13px solid var(--ink); border-block: 8px solid transparent; }
+    .panel__card:hover .play { scale: 1.12; }
+
+    /* ---------- 5. About ---------- */
+    .about { min-height: 100vh; display: grid; align-items: center; color: var(--ink); padding: 12vh 6vw;
+      background: radial-gradient(110% 100% at 70% 30%, #F8C433 0%, var(--amber) 60%, #E59A12 100%); }
+    .about__grid { display: grid; grid-template-columns: 30% 1fr; gap: 4.5vw; align-items: center; }
+    .about__photo { aspect-ratio: 4 / 5; background: #0d0d0d; overflow: hidden; }
+    .about__photo img { object-fit: cover; object-position: 50% 8%; filter: grayscale(1) contrast(1.15) brightness(1.05); }
+    .about__cap { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    .pill { padding: 5px 12px; border-radius: 99px; background: var(--ink); color: var(--amber); }
+    .about h2 { font: 400 clamp(44px, 5vw, 96px)/.95 var(--display); margin: 18px 0 6px; }
+    .about__role { font: 400 clamp(12px, 1vw, 18px)/1 var(--display); letter-spacing: .06em; }
+    .about__quote { font: italic 400 clamp(20px, 1.7vw, 32px)/1.25 var(--serif); margin: 22px 0 16px; }
+    .about__bio { max-width: 62ch; font-size: clamp(13px, .95vw, 17px); opacity: .85; }
+    .about__bio strong { font-weight: 600; }
+    .about__specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; margin: 34px 0 22px; padding-top: 18px; border-top: 1px solid rgba(11,10,9,.25); }
+    .about__specs dt { opacity: .6; margin-bottom: 6px; }
+    .about__specs dd { font-size: clamp(12px, .85vw, 15px); font-weight: 500; }
+    .about__tags { font-size: clamp(12px, .85vw, 15px); font-weight: 500; }
+
+    /* ---------- 6. Contact ---------- */
+    .contact { min-height: 100vh; background: var(--cream); color: var(--ink); padding: 84px 26px 28px; display: grid; grid-template-rows: auto 1fr auto; }
+    .contact h2 { align-self: end; font: 400 clamp(64px, 10.5vw, 220px)/.86 var(--bebas); letter-spacing: .01em; margin-bottom: 6vh; }
+    .contact__links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; padding-top: 16px; border-top: 1px solid rgba(11,10,9,.2); }
+    .contact__links a:hover { color: #C2410C; }
+
+    @media (max-width: 760px) {
+      .nav { grid-template-columns: 1fr auto; } .nav__links { display: none; }
+      .hero__cut { height: 70vh; }
+      .frames__row { gap: 6px; margin-bottom: 6px; } .frames__row figure { border-radius: 8px; }
+      .panel__inner { width: 92vw; } .panel__side { display: none; }
+      .about__grid { grid-template-columns: 1fr; } .about__specs { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { .nav__tc i { animation: none; } }
+  </style>
+</head>
+<body class="is-loading">
+  <div class="loader" aria-hidden="true">
+    <button class="skip mono" type="button">Skip</button>
+    <div class="loader__name"></div>
+  </div>
+
+  <header class="nav" data-theme="light">
+    <a class="nav__brand mono" href="#top"><b>SaiBaba</b><span>Video Editor</span></a>
+    <div class="nav__tc mono" aria-hidden="true"><i></i><span class="tc">00:00:00:00</span><span>· 24 FPS · 4K</span></div>
+    <nav aria-label="Sections"><ul class="nav__links mono"></ul></nav>
+  </header>
+
+  <main>
+    <section class="hero" id="top" data-nav="light">
+      <div class="hero__card">
+        <h1 class="hero__word" aria-label="Portfolio"></h1>
+        <img class="hero__cut" src="../assets/portrait-cutout.webp" alt="SaiBaba in a dark suit, adjusting his tie">
+      </div>
+    </section>
+
+    <section class="frames" id="frames" data-nav="dark" aria-label="Frames"></section>
+
+    <section class="work" data-nav="dark" aria-label="Selected work"></section>
+
+    <section class="about" id="about" data-nav="light" aria-labelledby="about-name">
+      <div class="about__grid">
+        <div>
+          <div class="about__photo"><img src="../assets/portrait-cutout.webp" alt="Black and white portrait of SaiBaba" loading="lazy"></div>
+          <div class="about__cap mono"><span>SaiBaba<br>Video Editor</span><a class="pill" href="https://www.youtube.com/@nsbforever" target="_blank" rel="noopener">YouTube ↗</a></div>
+        </div>
+        <div>
+          <p class="mono">● NSB · Video Editor &amp; Content Producer · India</p>
+          <h2 id="about-name">SAIBABA</h2>
+          <p class="about__role">VIDEO EDITOR / CONTENT PRODUCER</p>
+          <p class="about__quote">“I build edits around rhythm, mood and story.”</p>
+          <p class="about__bio">I’m an independent video editor and content producer. Since 2023 I’ve handled <strong>100+ end-to-end deliveries</strong>: reels, advertisements and cinematic edits for creators and media professionals.</p>
+          <dl class="about__specs">
+            <div><dt class="mono">Work</dt><dd>Reels<br>Advertisements<br>Cinematic edits</dd></div>
+            <div><dt class="mono">Since</dt><dd>2023 · Independent</dd></div>
+            <div><dt class="mono">Based in</dt><dd>India</dd></div>
+          </dl>
+          <p class="about__tags">Reels · Advertisements · Cinematic Edits · Motion Graphics · Content</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" data-nav="light" aria-labelledby="contact-title">
+      <p class="mono">● 05 / Contact — open for projects</p>
+      <h2 id="contact-title">LET’S MAKE<br>SOMETHING.</h2>
+      <div class="contact__links mono">
+        <a href="mailto:nagireddysaibaba321@gmail.com">Email ↗</a>
+        <a href="https://www.youtube.com/@nsbforever" target="_blank" rel="noopener">YouTube ↗</a>
+        <a href="https://www.linkedin.com/in/sai-baba-nagi-reddy-02257836a/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="../index.html">Developer portfolio ↗</a>
+        <span>© 2026 SaiBaba</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script>
+  /* ===== CONTENT — edit here ===== */
+  // Frames grid: your photos in assets/creative/, 3 per row, in this order. [file, width, height]
+  // To add one: convert it to WebP (long side 1400px), drop it in, and add a line here.
+  const FRAMES = [
+    ['f01', 1400, 788], ['f02', 788, 1400], ['f03', 1400, 788],
+    ['f04', 1400, 600], ['f05', 1030, 1400], ['f06', 1400, 788],
+    ['f07', 788, 1400], ['f08', 1400, 788], ['f09', 788, 1400],
+    ['f10', 983, 610], ['f11', 1080, 1350], ['f12', 1400, 1050],
+    ['f13', 788, 1400], ['f14', 1400, 788], ['f15', 788, 1400],
+    ['f16', 1400, 934], ['f17', 788, 1400], ['f18', 1400, 788],
+  ].map(([f, w, h]) => ({ src: `../assets/creative/${f}.webp`, w, h }));
+  // ponytail: work-card images are still picsum.photos stand-ins; swap for your own 16:9 stills
+  const still = (seed, w = 1200, h = 780) => `https://picsum.photos/seed/${seed}/${w}/${h}`;
+  const WORK = [
+    { id: 'showreel', nav: 'Showreel', label: 'SHOWREEL', tag: '[ Selected works ]', kicker: 'Video editing', title: 'SHOWREEL', color: '#E3262E', side: ['Edits', '2023 —', '26'], img: still('nsb-reel', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
+    { id: 'reels', nav: 'Reels', label: 'REELS', tag: '[ Short-form · 9:16 ]', kicker: 'For creators', title: 'REELS', color: '#F5F1E8', side: ['Short', 'form', '100+'], img: still('nsb-reels', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
+    { id: 'ads', nav: 'Ads', label: 'ADVERTISEMENT', tag: '[ Brand films ]', kicker: 'Commercial', title: 'ADS', color: '#2BC4D8', side: ['Brand', 'spots', '4K'], img: still('nsb-ads', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
+    { id: 'cinematic', nav: 'Cinematic', label: 'CINEMATIC', tag: '[ Cinematic edits · 4K ]', kicker: 'Mood & rhythm', title: 'CINEMATIC', color: '#F7C600', side: ['Colour', 'grade', '24p'], img: still('nsb-cine', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
+  ];
+  const NAME = 'SAIBABA', SLOT = 3; // loader: which letter cycles through frames
+
+  /* ===== RENDER ===== */
+  const $ = (s, r = document) => r.querySelector(s);
+  $('.hero__word').innerHTML = [...'PORTFOLIO'].map(c => `<span aria-hidden="true">${c}</span>`).join('');
+  $('.nav__links').innerHTML = [['Frames', '#frames'], ...WORK.map(w => [w.nav, '#' + w.id]), ['About', '#about'], ['Contact', '#contact']]
+    .map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('');
+  $('.frames').innerHTML = Array.from({ length: Math.ceil(FRAMES.length / 3) }, (_, r) => `<div class="frames__row">${FRAMES.slice(r * 3, r * 3 + 3)
+    .map(p => `<figure style="--r:${(p.w / p.h).toFixed(3)}"><img src="${p.src}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>`).join('');
+  $('.work').innerHTML = WORK.map(w => `
+    <article class="panel" id="${w.id}"><div class="panel__inner">
+      <div class="panel__head"><h2 class="panel__label">${w.label}</h2><span class="panel__tag mono">${w.tag}</span></div>
+      <a class="panel__card" href="${w.href}" target="_blank" rel="noopener" aria-label="Play ${w.label}">
+        <img src="${w.img}" alt="" loading="lazy">
+        <div class="panel__side mono">${w.side.slice(0, 2).map(s => `<span>${s}</span>`).join('')}<b>${w.side[2]}</b></div>
+        <div class="panel__title"><span class="panel__kicker mono">${w.kicker}</span><span class="panel__big" style="color:${w.color}">${w.title}</span></div>
+        <span class="play" aria-hidden="true"></span>
+      </a>
+    </div></article>`).join('');
+  $('.loader__name').innerHTML = [...NAME].map((c, i) => i === SLOT
+    ? `<span class="loader__slot"><img alt=""><span class="ch">${c}</span></span>` : `<span>${c}</span>`).join('');
+
+  /* ===== Timecode (HH:MM:SS:FF at 24 fps since load) ===== */
+  const tc = $('.tc'), t0 = performance.now(), p2 = n => String(n).padStart(2, '0');
+  setInterval(() => { const f = Math.floor((performance.now() - t0) / 1000 * 24);
+    tc.textContent = [f / 86400 | 0, f / 1440 % 60 | 0, f / 24 % 60 | 0, f % 24].map(p2).join(':'); }, 1000 / 24);
+
+  /* ===== MOTION ===== */
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  gsap.registerPlugin(ScrollTrigger);
+  const lenis = new Lenis({ lerp: .09 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+  lenis.stop();
+
+  // Nav colour follows the section under it
+  document.querySelectorAll('[data-nav]').forEach(s => ScrollTrigger.create({ trigger: s, start: 'top 40px', end: 'bottom 40px',
+    onToggle: e => e.isActive && ($('.nav').dataset.theme = s.dataset.nav) }));
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href')); }));
+
+  // Loader: flash frames inside one letter, then reveal the letter and lift away
+  const slotImg = $('.loader__slot img');
+  let n = 0, done = false;
+  const flick = setInterval(() => { slotImg.src = FRAMES[n++ % FRAMES.length].src; }, 110);
+  function enter() {
+    if (done) return; done = true; clearInterval(flick);
+    gsap.timeline()
+      .set('.loader__slot img', { opacity: 0 }).set('.loader__slot .ch', { opacity: 1 })
+      .to('.loader', { yPercent: -100, duration: reduced ? 0 : 1, ease: 'power4.inOut', delay: reduced ? 0 : .35 })
+      .from('.hero__word span', { yPercent: 110, duration: reduced ? 0 : 1.1, ease: 'power4.out', stagger: reduced ? 0 : .045 }, '-=.35')
+      .from('.hero__cut', { y: 120, opacity: 0, duration: reduced ? 0 : 1.2, ease: 'power3.out' }, '<.15')
+      .add(() => { $('.loader').remove(); document.body.classList.remove('is-loading'); lenis.start(); });
+  }
+  $('.skip').addEventListener('click', enter);
+  setTimeout(enter, reduced ? 0 : 2600);
+
+  if (!reduced) {
+    // Hero card shrinks and rounds off as the frames rise under it
+    gsap.to('.hero__card', { scale: .9, borderRadius: 36, ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero__cut', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+    // Barrel: each row tilts back on entry, flat in the middle, tilts away on exit
+    document.querySelectorAll('.frames__row').forEach(row => gsap.timeline({
+      scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true } })
+      .fromTo(row, { rotateX: 24, scale: .9 }, { rotateX: 0, scale: 1, ease: 'none' })
+      .to(row, { rotateX: -24, scale: .9, ease: 'none' }));
+
+    // Work cards: blurred and small → sharp at centre → blurred out
+    document.querySelectorAll('.panel__inner').forEach(p => gsap.timeline({
+      scrollTrigger: { trigger: p, start: 'top bottom', end: 'bottom top', scrub: true } })
+      .fromTo(p, { scale: .78, opacity: 0, filter: 'blur(14px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', ease: 'power1.out' })
+      .to(p, { scale: 1, duration: .4 })
+      .to(p, { scale: .9, opacity: 0, filter: 'blur(12px)', ease: 'power1.in' }));
+
+    gsap.from('.about__grid > *', { y: 60, opacity: 0, duration: 1, stagger: .15, ease: 'power3.out', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
+    gsap.from('.contact h2', { yPercent: 40, opacity: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: '.contact', start: 'top 60%' } });
+  }
+  </script>
+</body>
+</html>
