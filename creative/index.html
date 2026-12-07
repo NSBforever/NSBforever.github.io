@@ -53,7 +53,9 @@
       background: radial-gradient(120% 90% at 50% 45%, #FFD60A 0%, var(--yellow) 45%, #EFA300 100%); }
     .hero__word { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; overflow: hidden;
       font: 400 24.6vw/1 var(--display); letter-spacing: -.012em; color: var(--ink); transform: scaleY(1.32); }
-    .hero__word span { display: inline-block; }
+    /* Fisheye bulge: letters are biggest in the middle and shrink/turn away toward both ends (values set per letter in JS).
+       The individual scale property means they stack with GSAP's intro transform. */
+    .hero__word span { display: inline-block; scale: var(--sx, 1) var(--sy, 1); margin-inline: var(--mx, 0); }
     /* Figure box = the cut-out's shape; icon positions are % of it, so they stay tucked behind head and shoulders at any size */
     .hero__fig { position: absolute; left: 50%; bottom: 0; height: 86vh; aspect-ratio: 663 / 962; translate: -50% 0; }
     /* Black-and-white figure: the yellow, the app icons and the phone are the only colour (colour-pop on mono) */
@@ -61,22 +63,34 @@
     /* App cards: a tidy fan tucked behind the right side of the head and resting on the right shoulder.
        Positions are % of the figure box (head spans ~43-73% across, right shoulder top ~30% down). */
     .hero__deck { position: absolute; inset: 0; z-index: 1; animation: bob 6s ease-in-out infinite; }
-    .hero__icon { position: absolute; width: 16%; transform-origin: 50% 100%; rotate: var(--rot); }
-    .hero__icon > img { display: block; border-radius: 22%; filter: drop-shadow(0 12px 18px rgba(20,10,60,.35)) drop-shadow(0 0 12px var(--glow)); }
-    .hero__icon--capcut { left: 69%; top: 18.5%; --rot: -14deg; --glow: rgba(255,255,255,.7); }
-    .hero__icon--ae { left: 80%; top: 15%; --rot: -1deg; --glow: rgba(140,120,255,.8); }
-    .hero__icon--pr { left: 91%; top: 21%; --rot: 13deg; --glow: rgba(140,120,255,.8); }
-    /* iPhone 14 Pro (your photo) behind the left shoulder; its cut bottom fades out under the shoulder */
-    .hero__phone { position: absolute; z-index: 1; left: 4%; top: 13%; width: 22%; rotate: -12deg; animation: bob 6s ease-in-out infinite -3s; }
-    .hero__phone img { display: block; -webkit-mask-image: linear-gradient(#000 62%, transparent 96%); mask-image: linear-gradient(#000 62%, transparent 96%);
+    /* App cards: one tilted cascade (Pr → Ae → CapCut) running from behind the head down behind the right shoulder */
+    .hero__icon { position: absolute; width: 21%; rotate: var(--rot); }
+    .hero__icon > img { display: block; border-radius: 22%; filter: drop-shadow(14px 16px 22px rgba(0,0,0,.22)); }
+    .hero__icon--pr { left: 62%; top: 10%; --rot: 26deg; z-index: 1; }
+    .hero__icon--ae { left: 74%; top: 19.5%; --rot: 29deg; z-index: 3; }
+    .hero__icon--capcut { left: 84%; top: 32%; --rot: 30deg; z-index: 2; }
+    /* iPhone 14 Pro (your photo) tucked behind the left of the head; the shoulder hides its bottom */
+    .hero__phone { position: absolute; z-index: 1; left: 11.5%; top: 12.5%; width: 29%; rotate: -9deg; animation: bob 6s ease-in-out infinite -3s; }
+    .hero__phone img { display: block; -webkit-mask-image: linear-gradient(#000 85%, transparent); mask-image: linear-gradient(#000 85%, transparent);
       filter: drop-shadow(0 14px 22px rgba(0,0,0,.3)); }
     @keyframes bob { 50% { translate: 0 -8px; } }
 
     /* ---------- 3. Frames grid (barrel scroll) ---------- */
-    .frames { padding: 10px; perspective: 900px; background: var(--ink); }
+    .frames { padding: 10px 0; perspective: 900px; background: var(--ink); overflow-x: clip; }
     /* Every tile the same size; photos zoom to fill (object-fit: cover), framed by object-position */
     .frames__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; transform-style: preserve-3d; }
     .frames__row figure { aspect-ratio: 16 / 10.5; border-radius: 14px; overflow: hidden; background: #1a1816; }
+    /* Fisheye: grid is wider than the screen and the outer columns swing toward you, so the edges bulge and bleed off
+       (rows already curve top-to-bottom on scroll) */
+    .frames__row { width: 112%; margin-left: -6%; }
+    /* Outer columns sit at the lens edge, so they're soft; the centre column stays sharp */
+    .frames__row figure:first-child { rotate: y 16deg; transform-origin: 100% 50%; filter: blur(2.5px); }
+    .frames__row figure:last-child { rotate: y -16deg; transform-origin: 0 50%; filter: blur(2.5px); }
+    /* Lens vignette over the window while the grid is on screen.
+       ponytail: a backdrop-filter blur here looked closest but halved scroll FPS; blurred outer tiles + vignette cost nothing */
+    .lens { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .5s;
+      background: radial-gradient(ellipse 72% 78% at 50% 50%, transparent 55%, rgba(0,0,0,.6) 100%); }
+    .lens.is-on { opacity: 1; }
 
     /* ---------- 4. Work panels ---------- */
     .work { background: var(--ink); padding: 10vh 0 20vh; }
@@ -118,18 +132,31 @@
     .about__tags { font-size: clamp(12px, .85vw, 15px); font-weight: 500; }
 
     /* ---------- 6. Contact ---------- */
-    .contact { min-height: 100vh; background: var(--cream); color: var(--ink); padding: 84px 26px 28px; display: grid; grid-template-rows: auto 1fr auto; }
+    .contact { min-height: 100vh; background: var(--cream); color: var(--ink); padding: 84px 26px 28px; display: grid; grid-template-rows: auto 1fr auto auto; }
     .contact h2 { align-self: end; font: 400 clamp(64px, 10.5vw, 220px)/.86 var(--bebas); letter-spacing: .01em; margin-bottom: 6vh; }
-    .contact__links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; padding-top: 16px; border-top: 1px solid rgba(11,10,9,.2); }
-    .contact__links a:hover { color: #C2410C; }
+    /* Social cards: number + label, value ↗, caption, small icon top-right */
+    .contact__cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .ccard { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 20px; border-radius: 10px;
+      background: rgba(11,10,9,.045); border: 1px solid rgba(11,10,9,.1); transition: background .25s, transform .25s; }
+    .ccard:hover { background: rgba(11,10,9,.09); transform: translateY(-3px); }
+    .ccard small { opacity: .5; }
+    .ccard b { font-weight: 600; font-size: 1.18em; overflow-wrap: anywhere; }
+    .ccard span { opacity: .55; text-transform: none; letter-spacing: .02em; }
+    .ccard svg { position: absolute; top: 16px; right: 16px; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: .55; }
+    .ccard:hover b { color: #C2410C; }
+    .contact__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 26px; opacity: .6; }
+    .contact__foot a:hover { opacity: 1; color: #C2410C; }
 
     @media (max-width: 760px) {
       .nav { grid-template-columns: 1fr auto; } .nav__links { display: none; }
       .hero__fig { height: 70vh; }
       .frames__row { gap: 6px; margin-bottom: 6px; } .frames__row figure { border-radius: 8px; }
+      .frames__row figure:first-child { rotate: y 9deg; filter: blur(1.5px); } .frames__row figure:last-child { rotate: y -9deg; filter: blur(1.5px); }
       .panel__inner { width: 92vw; } .panel__side { display: none; }
       .about__grid { grid-template-columns: 1fr; } .about__specs { grid-template-columns: 1fr; }
+      .contact__cards { grid-template-columns: 1fr 1fr; }
     }
+    @media (max-width: 460px) { .contact__cards { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { .nav__tc i, .hero__deck, .hero__phone { animation: none; } }
   </style>
 </head>
@@ -145,6 +172,7 @@
     <nav aria-label="Sections"><ul class="nav__links mono"></ul></nav>
   </header>
 
+  <div class="lens" aria-hidden="true"></div>
   <main>
     <section class="hero" id="top" data-nav="light">
       <div class="hero__card">
@@ -152,9 +180,9 @@
         <div class="hero__fig">
           <div class="hero__phone"><img src="../assets/creative/iphone-14-pro.webp" alt="iPhone 14 Pro, the camera I shoot on"></div>
           <div class="hero__deck">
-            <span class="hero__icon hero__icon--capcut"><img src="../assets/creative/icon-capcut.webp" alt="CapCut"></span>
-            <span class="hero__icon hero__icon--ae"><img src="../assets/creative/icon-ae.webp" alt="Adobe After Effects"></span>
             <span class="hero__icon hero__icon--pr"><img src="../assets/creative/icon-pr.webp" alt="Adobe Premiere Pro"></span>
+            <span class="hero__icon hero__icon--ae"><img src="../assets/creative/icon-ae.webp" alt="Adobe After Effects"></span>
+            <span class="hero__icon hero__icon--capcut"><img src="../assets/creative/icon-capcut.webp" alt="CapCut"></span>
           </div>
           <img class="hero__cut" src="../assets/creative/hero-cutout.webp" alt="N.SaiBaba in a dark suit and sunglasses, buttoning his jacket">
         </div>
@@ -190,13 +218,27 @@
     <section class="contact" id="contact" data-nav="light" aria-labelledby="contact-title">
       <p class="mono">● 05 / Contact — open for projects</p>
       <h2 id="contact-title">LET’S MAKE<br>SOMETHING.</h2>
-      <div class="contact__links mono">
-        <a href="mailto:nagireddysaibaba321@gmail.com">Email ↗</a>
-        <a href="https://www.instagram.com/nsbforever_7/" target="_blank" rel="noopener">Instagram ↗</a>
-        <a href="https://www.youtube.com/@nsbforever" target="_blank" rel="noopener">YouTube ↗</a>
-        <a href="https://www.linkedin.com/in/sai-baba-nagi-reddy-02257836a/" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href="../index.html">Developer portfolio ↗</a>
-        <span>© 2026 N.SaiBaba</span>
+      <div class="contact__cards mono">
+        <a class="ccard" href="mailto:nagireddysaibaba321@gmail.com">
+          <small>01 / Email</small><b>nagireddysaibaba321@<wbr>gmail.com ↗</b><span>Projects &amp; enquiries</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        </a>
+        <a class="ccard" href="https://www.instagram.com/nsbforever_7/" target="_blank" rel="noopener">
+          <small>02 / Instagram</small><b>Instagram ↗</b><span>Reels &amp; behind the scenes</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>
+        </a>
+        <a class="ccard" href="https://www.youtube.com/@nsbforever" target="_blank" rel="noopener">
+          <small>03 / YouTube</small><b>YouTube ↗</b><span>Edits &amp; showreels</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
+        </a>
+        <a class="ccard" href="https://www.linkedin.com/in/sai-baba-nagi-reddy-02257836a/" target="_blank" rel="noopener">
+          <small>04 / LinkedIn</small><b>LinkedIn ↗</b><span>Work &amp; collaborations</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-7m0 3a3 3 0 0 1 6 0v4"/></svg>
+        </a>
+      </div>
+      <div class="contact__foot mono">
+        <span>N.SaiBaba · Video Editor · <a href="../index.html">Developer portfolio ↗</a> · © 2026</span>
+        <a href="#top">Back to top ↑</a>
       </div>
     </section>
   </main>
@@ -229,7 +271,16 @@
 
   /* ===== RENDER ===== */
   const $ = (s, r = document) => r.querySelector(s);
-  $('.hero__word').innerHTML = [...'PORTFOLIO'].map(c => `<span aria-hidden="true">${c}</span>`).join('');
+  // Barrel curve: t runs -1 (first letter) → 0 (middle) → 1 (last letter)
+  $('.hero__word').innerHTML = [...'PORTFOLIO'].map((c, i, a) => {
+    const t = (i - (a.length - 1) / 2) / ((a.length - 1) / 2), k = t * t;
+    return `<span aria-hidden="true" style="--sx:${(1.06 - .28 * k).toFixed(3)};--sy:${(1.04 - .32 * k).toFixed(3)}">${c}</span>`;
+  }).join('');
+  // Scaling doesn't change layout width, so pull each letter in by the width it lost (in em, so it holds on resize)
+  document.fonts.ready.then(() => $('.hero__word').querySelectorAll('span').forEach(s => {
+    const fs = parseFloat(getComputedStyle(s).fontSize), sx = +s.style.getPropertyValue('--sx');
+    s.style.setProperty('--mx', `${(-(1 - sx) * s.offsetWidth / 2 / fs).toFixed(4)}em`);
+  }));
   $('.nav__links').innerHTML = [['Frames', '#frames'], ...WORK.map(w => [w.nav, '#' + w.id]), ['About', '#about'], ['Contact', '#contact']]
     .map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('');
   $('.frames').innerHTML = Array.from({ length: Math.ceil(FRAMES.length / 3) }, (_, r) => `<div class="frames__row">${FRAMES.slice(r * 3, r * 3 + 3)
@@ -295,6 +346,8 @@
       scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true } })
       .fromTo(row, { rotateX: 24, scale: .9 }, { rotateX: 0, scale: 1, ease: 'none' })
       .to(row, { rotateX: -24, scale: .9, ease: 'none' }));
+    // Lens vignette only while the grid fills the screen
+    ScrollTrigger.create({ trigger: '.frames', start: 'top 35%', end: 'bottom 65%', toggleClass: { targets: '.lens', className: 'is-on' } });
 
     // Work cards: blurred and small → sharp at centre → blurred out
     document.querySelectorAll('.panel__inner').forEach(p => gsap.timeline({
