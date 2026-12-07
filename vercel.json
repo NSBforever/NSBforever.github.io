@@ -1,0 +1,6 @@
+{
+  "routes": [
+    { "src": "/", "dest": "/creative/index.html" },
+    { "src": "/curve.js", "dest": "/creative/curve.js" }
+  ]
+}
