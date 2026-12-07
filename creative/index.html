@@ -58,9 +58,9 @@
 
     /* ---------- 3. Frames grid (barrel scroll) ---------- */
     .frames { padding: 10px; perspective: 900px; background: var(--ink); }
-    /* Justified rows: each tile's width follows its photo's ratio, so a row shares one height and nothing is cropped */
-    .frames__row { display: flex; gap: 10px; margin-bottom: 10px; transform-style: preserve-3d; }
-    .frames__row figure { flex: var(--r) 1 0; aspect-ratio: var(--r); border-radius: 14px; overflow: hidden; background: #1a1816; }
+    /* Every tile the same size; photos zoom to fill (object-fit: cover), framed by object-position */
+    .frames__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; transform-style: preserve-3d; }
+    .frames__row figure { aspect-ratio: 16 / 10.5; border-radius: 14px; overflow: hidden; background: #1a1816; }
 
     /* ---------- 4. Work panels ---------- */
     .work { background: var(--ink); padding: 10vh 0 20vh; }
@@ -180,16 +180,17 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
   /* ===== CONTENT — edit here ===== */
-  // Frames grid: your photos in assets/creative/, 3 per row, in this order. [file, width, height]
+  // Frames grid: your photos in assets/creative/, 3 per row, in this order. [file, focus]
+  // Every tile is the same size and the photo zooms to fill it; focus = which part stays in view ('x% y%').
   // To add one: convert it to WebP (long side 1400px), drop it in, and add a line here.
   const FRAMES = [
-    ['f01', 1400, 788], ['f02', 788, 1400], ['f03', 1400, 788],
-    ['f04', 1400, 600], ['f05', 1030, 1400], ['f06', 1400, 788],
-    ['f07', 788, 1400], ['f08', 1400, 788], ['f09', 788, 1400],
-    ['f10', 983, 610], ['f11', 1080, 1350], ['f12', 1400, 1050],
-    ['f13', 788, 1400], ['f14', 1400, 788], ['f15', 788, 1400],
-    ['f16', 1400, 934], ['f17', 788, 1400], ['f18', 1400, 788],
-  ].map(([f, w, h]) => ({ src: `../assets/creative/${f}.webp`, w, h }));
+    ['f01'], ['f02', '50% 38%'], ['f03'],
+    ['f04', '85% 50%'], ['f05', '50% 52%'], ['f06'],
+    ['f07', '50% 58%'], ['f08'], ['f09', '50% 40%'],
+    ['f10'], ['f11', '50% 46%'], ['f12'],
+    ['f13', '50% 45%'], ['f14'], ['f15', '50% 42%'],
+    ['f16'], ['f17', '50% 46%'], ['f18'],
+  ].map(([f, pos = '50% 50%']) => ({ src: `../assets/creative/${f}.webp`, pos }));
   // ponytail: work-card images are still picsum.photos stand-ins; swap for your own 16:9 stills
   const still = (seed, w = 1200, h = 780) => `https://picsum.photos/seed/${seed}/${w}/${h}`;
   const WORK = [
@@ -206,7 +207,7 @@
   $('.nav__links').innerHTML = [['Frames', '#frames'], ...WORK.map(w => [w.nav, '#' + w.id]), ['About', '#about'], ['Contact', '#contact']]
     .map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('');
   $('.frames').innerHTML = Array.from({ length: Math.ceil(FRAMES.length / 3) }, (_, r) => `<div class="frames__row">${FRAMES.slice(r * 3, r * 3 + 3)
-    .map(p => `<figure style="--r:${(p.w / p.h).toFixed(3)}"><img src="${p.src}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>`).join('');
+    .map(p => `<figure><img src="${p.src}" style="object-position:${p.pos}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>`).join('');
   $('.work').innerHTML = WORK.map(w => `
     <article class="panel" id="${w.id}"><div class="panel__inner">
       <div class="panel__head"><h2 class="panel__label">${w.label}</h2><span class="panel__tag mono">${w.tag}</span></div>
