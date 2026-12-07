@@ -69,10 +69,9 @@
     .hero__icon--pr { left: 62%; top: 10%; --rot: 26deg; z-index: 1; }
     .hero__icon--ae { left: 74%; top: 19.5%; --rot: 29deg; z-index: 3; }
     .hero__icon--capcut { left: 84%; top: 32%; --rot: 30deg; z-index: 2; }
-    /* iPhone 14 Pro (your photo) tucked behind the left of the head; the shoulder hides its bottom */
+    /* iPhone 14 Pro (your photo, body completed to full height) tucked behind the left of the head and shoulder */
     .hero__phone { position: absolute; z-index: 1; left: 11.5%; top: 12.5%; width: 29%; rotate: -9deg; animation: bob 6s ease-in-out infinite -3s; }
-    .hero__phone img { display: block; -webkit-mask-image: linear-gradient(#000 85%, transparent); mask-image: linear-gradient(#000 85%, transparent);
-      filter: drop-shadow(0 14px 22px rgba(0,0,0,.3)); }
+    .hero__phone img { display: block; filter: drop-shadow(0 14px 22px rgba(0,0,0,.3)); }
     @keyframes bob { 50% { translate: 0 -8px; } }
 
     /* ---------- 3. Frames grid: one curved video wall ---------- */
@@ -109,13 +108,28 @@
     .play { position: absolute; z-index: 2; left: 50%; top: 58%; translate: -50% -50%; width: clamp(44px, 3.6vw, 68px); aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; transition: scale .3s; }
     .play::before { content: ""; margin-left: 12%; border-left: 13px solid var(--ink); border-block: 8px solid transparent; }
     .panel__card:hover .play { scale: 1.12; }
+    /* Reels: three vertical 9:16 cards (most-viewed Shorts), thumbnails straight from YouTube */
+    .panel__reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .reel { position: relative; display: block; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 10px; background: #111; }
+    .reel img { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+    .reel:hover img { transform: scale(1.04); }
+    .reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.8), transparent 42%), linear-gradient(180deg, rgba(0,0,0,.45), transparent 22%); }
+    .reel .play { top: 50%; }
+    .reel:hover .play { scale: 1.12; }
+    .reel__n { position: absolute; z-index: 1; left: 14px; top: 14px; color: #fff; }
+    .reel__meta { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 14px; display: grid; gap: 8px; color: #fff; }
+    .reel__meta b { font: 400 clamp(16px, 1.45vw, 28px)/1 var(--display); letter-spacing: .01em; }
+    .reel__meta span { color: var(--label); }
+    .panel__more { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px; padding: 18px 22px; border: 1px solid var(--label); border-radius: 10px; color: var(--label); transition: background .3s, color .3s; }
+    .panel__more b { font: 400 clamp(18px, 1.7vw, 32px)/1 var(--display); letter-spacing: .01em; }
+    .panel__more:hover, .panel__more:focus-visible { background: var(--label); color: var(--ink); }
 
     /* ---------- 5. About ---------- */
     .about { min-height: 100vh; display: grid; align-items: center; color: var(--ink); padding: 12vh 6vw;
       background: radial-gradient(110% 100% at 70% 30%, #F8C433 0%, var(--amber) 60%, #E59A12 100%); }
     .about__grid { display: grid; grid-template-columns: 30% 1fr; gap: 4.5vw; align-items: center; }
     .about__photo { aspect-ratio: 4 / 5; background: #0d0d0d; overflow: hidden; }
-    .about__photo img { object-fit: cover; object-position: 50% 8%; filter: grayscale(1) contrast(1.15) brightness(1.05); }
+    .about__photo img { object-fit: cover; object-position: 50% 30%; filter: grayscale(1) contrast(1.15) brightness(1.05); }
     .about__cap { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
     .about__pills { display: flex; gap: 8px; }
     .pill { padding: 5px 12px; border-radius: 99px; background: var(--ink); color: var(--amber); }
@@ -152,6 +166,8 @@
       .frames__grid { grid-template-columns: repeat(2, 1fr); gap: 6px; width: 108%; margin-left: -4%; }
       .frames__grid figure { border-radius: 8px; }
       .panel__inner { width: 92vw; } .panel__side { display: none; }
+      .panel__reels { gap: 6px; } .reel { border-radius: 8px; } .reel__n { display: none; }
+      .reel__meta { left: 8px; right: 8px; bottom: 8px; gap: 4px; } .reel__meta b { font-size: 13px; }
       .about__grid { grid-template-columns: 1fr; } .about__specs { grid-template-columns: 1fr; }
       .contact__cards { grid-template-columns: 1fr 1fr; }
     }
@@ -195,7 +211,7 @@
     <section class="about" id="about" data-nav="light" aria-labelledby="about-name">
       <div class="about__grid">
         <div>
-          <div class="about__photo"><img src="../assets/portrait-cutout.webp" alt="Black and white portrait of N.SaiBaba" loading="lazy"></div>
+          <div class="about__photo"><img src="../assets/creative/about.webp" alt="N.SaiBaba in a black suit and sunglasses at a rooftop railing" loading="lazy"></div>
           <div class="about__cap mono"><span>N.SaiBaba<br>Video Editor</span><span class="about__pills"><a class="pill" href="https://www.instagram.com/nsbforever_7/" target="_blank" rel="noopener" aria-label="Instagram @nsbforever_7">Instagram ↗</a><a class="pill" href="https://www.youtube.com/@nsbforever" target="_blank" rel="noopener">YouTube ↗</a></span></div>
         </div>
         <div>
@@ -218,8 +234,8 @@
       <p class="mono">● 05 / Contact — open for projects</p>
       <h2 id="contact-title">LET’S MAKE<br>SOMETHING.</h2>
       <div class="contact__cards mono">
-        <a class="ccard" href="mailto:nagireddysaibaba321@gmail.com">
-          <small>01 / Email</small><b>nagireddysaibaba321@<wbr>gmail.com ↗</b><span>Projects &amp; enquiries</span>
+        <a class="ccard" href="mailto:nsbcreates@gmail.com">
+          <small>01 / Email</small><b>nsbcreates@<wbr>gmail.com ↗</b><span>Projects &amp; enquiries</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
         </a>
         <a class="ccard" href="https://www.instagram.com/nsbforever_7/" target="_blank" rel="noopener">
@@ -259,13 +275,24 @@
     ['f13', '50% 45%'], ['f14'], ['f15', '50% 42%'],
     ['f16'], ['f17', '50% 46%'], ['f18'],
   ].map(([f, pos = '50% 50%']) => ({ src: `../assets/creative/${f}.webp`, pos }));
-  // ponytail: work-card images are still picsum.photos stand-ins; swap for your own 16:9 stills
-  const still = (seed, w = 1200, h = 780) => `https://picsum.photos/seed/${seed}/${w}/${h}`;
+  const yt = id => ({ site: 'YouTube', href: `https://youtube.com/shorts/${id}`, img: `https://i.ytimg.com/vi/${id}/oar2.jpg` });
+  const ig = id => ({ site: 'Instagram', href: `https://www.instagram.com/reel/${id}/`, img: `../assets/creative/ig-${id}.webp` });
   const WORK = [
-    { id: 'showreel', nav: 'Showreel', label: 'SHOWREEL', tag: '[ Selected works ]', kicker: 'Video editing', title: 'SHOWREEL', color: '#E3262E', side: ['Edits', '2023 —', '26'], img: still('nsb-reel', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
-    { id: 'reels', nav: 'Reels', label: 'REELS', tag: '[ Short-form · 9:16 ]', kicker: 'For creators', title: 'REELS', color: '#F5F1E8', side: ['Short', 'form', '100+'], img: still('nsb-reels', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
+    { id: 'showreel', nav: 'Showreel', label: 'SHOWREEL', tag: '[ Selected works ]', kicker: 'College life · VIT Vellore', title: 'SHOWREEL', color: '#E3262E', side: ['Edits', '2023 —', '26'],
+      img: 'https://i.ytimg.com/vi/9gFX4q-UfCE/maxresdefault.jpg', href: 'https://youtu.be/9gFX4q-UfCE', watch: '4th Year College Life of a VIT Vellore Student' },
+    // Most-viewed Shorts on youtube.com/@nsbforever (Popular tab); view counts as of Dec 2026
+    { id: 'reels', nav: 'Reels', label: 'REELS', tag: '[ YouTube · most viewed ]', reels: [
+      { ...yt('gufywE8HBx4'), title: 'Pavaneswara · Power Star birthday edit', views: '6.2K' },
+      { ...yt('ACoQzX_OZ7w'), title: 'Jailer 3 · Diwali Edition', views: '4.9K', fill: 3.16 }, // 16:9 clip letterboxed in 9:16: zoom past the bars
+      { ...yt('hIu54INcjW0'), title: 'Expo 2.0 · Riviera 2024, VIT', views: '3.3K' } ] },
     { id: 'photography', nav: 'Photos', label: 'PHOTOGRAPHY', tag: '[ Shot on Nikon D3400 ]', kicker: 'Stills', title: 'PHOTOGRAPHY', color: '#F4F1EA', side: ['Travel', 'street', '18'], img: '../assets/creative/f08.webp', href: '#frames' },
-    { id: 'cinematic', nav: 'Cinematic', label: 'CINEMATIC', tag: '[ Cinematic edits · 4K ]', kicker: 'Mood & rhythm', title: 'CINEMATIC', color: '#F7C600', side: ['Colour', 'grade', '24p'], img: still('nsb-cine', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
+    // Most-viewed reels on instagram.com/nsbforever_7 (of the 12 newest; older ones need a login to list); views as of Dec 2026.
+    // Covers are saved locally: Instagram's own image links expire after a few days.
+    { id: 'cinematic', nav: 'Cinematic', label: 'CINEMATIC', tag: '[ Instagram · most viewed ]', reels: [
+      { ...ig('DD8zEkjzJZs'), title: 'Tirumala', views: '1M' },
+      { ...ig('DgPqr-xTaRG'), title: '7 down, 1 more to go', views: '280K' },
+      { ...ig('DfZoJSfzTgi'), title: 'Following the trend', views: '7.6K' } ],
+      more: 'https://drive.google.com/drive/folders/1ecypTtTv7FJc_BRRamRwKu7IBvg81ZE3?usp=drive_link' },
   ];
   const NAME = 'N.SAIBABA', SLOT = 5; // loader: which letter cycles through frames
 
@@ -288,12 +315,20 @@
   $('.work').innerHTML = WORK.map(w => `
     <article class="panel" id="${w.id}"><div class="panel__inner">
       <div class="panel__head"><h2 class="panel__label">${w.label}</h2><span class="panel__tag mono">${w.tag}</span></div>
-      <a class="panel__card" href="${w.href}" ${w.href.startsWith('#') ? '' : 'target="_blank" rel="noopener"'} aria-label="Open ${w.label}">
+      ${w.reels ? `<div class="panel__reels">${w.reels.map((r, i) => `
+        <a class="reel" href="${r.href}" target="_blank" rel="noopener" aria-label="Watch ${r.title} on ${r.site}">
+          <img src="${r.img}" alt="" loading="lazy"${r.fill ? ` style="scale:${r.fill}"` : ''}>
+          <span class="reel__n mono">0${i + 1}</span>
+          <span class="reel__meta"><b>${r.title}</b><span class="mono">${r.views} views</span></span>
+          <span class="play" aria-hidden="true"></span>
+        </a>`).join('')}</div>` : `
+      <a class="panel__card" href="${w.href}" ${w.href.startsWith('#') ? '' : 'target="_blank" rel="noopener"'} aria-label="${w.watch ? `Watch ${w.watch} on YouTube` : `Open ${w.label}`}">
         <img src="${w.img}" alt="" loading="lazy">
         <div class="panel__side mono">${w.side.slice(0, 2).map(s => `<span>${s}</span>`).join('')}<b>${w.side[2]}</b></div>
         <div class="panel__title"><span class="panel__kicker mono">${w.kicker}</span><span class="panel__big" style="color:${w.color}">${w.title}</span></div>
         <span class="play" aria-hidden="true"></span>
-      </a>
+      </a>`}
+      ${w.more ? `<a class="panel__more" href="${w.more}" target="_blank" rel="noopener"><b>See all my work</b><span class="mono">Google Drive ↗</span></a>` : ''}
     </div></article>`).join('');
   $('.loader__name').innerHTML = [...NAME].map((c, i) => i === SLOT
     ? `<span class="loader__slot"><img alt=""><span class="ch">${c}</span></span>` : `<span>${c}</span>`).join('');
