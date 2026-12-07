@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SaiBaba — Video Editor & Content Producer</title>
-  <meta name="description" content="Creative portfolio of Nagi Reddy SaiBaba: reels, advertisements and cinematic edits.">
+  <title>N.SaiBaba — Video Editor & Content Producer</title>
+  <meta name="description" content="Creative portfolio of N.SaiBaba: reels, cinematic edits and photography.">
   <meta name="theme-color" content="#0B0A09">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,7 @@
     :focus-visible { outline: 2px solid var(--label); outline-offset: 3px; }
 
     /* ---------- 1. Loader: name with one letter cycling through frames ---------- */
-    .loader { position: fixed; inset: 0; z-index: 100; background: #050505; display: grid; place-items: end center; padding-bottom: 14vh; }
+    .loader { position: fixed; inset: 0; z-index: 100; background: #050505; display: grid; place-items: center; }
     .loader__name { display: flex; align-items: center; font: 600 clamp(28px, 2.6vw, 52px)/1 var(--sans); letter-spacing: .02em; color: #fff; }
     .loader__slot { position: relative; width: .72em; height: .78em; margin: 0 .03em; }
     .loader__slot img { position: absolute; inset: 0; filter: contrast(1.2) saturate(1.3); }
@@ -54,7 +54,23 @@
     .hero__word { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; overflow: hidden;
       font: 400 24.6vw/1 var(--display); letter-spacing: -.012em; color: var(--ink); transform: scaleY(1.32); }
     .hero__word span { display: inline-block; }
-    .hero__cut { position: absolute; left: 50%; bottom: 0; height: 92vh; width: auto; translate: -50% 0; object-fit: contain; filter: drop-shadow(0 24px 40px rgba(0,0,0,.25)); }
+    /* Figure box = the cut-out's shape; icon positions are % of it, so they stay tucked behind head and shoulders at any size */
+    .hero__fig { position: absolute; left: 50%; bottom: 0; height: 86vh; aspect-ratio: 663 / 962; translate: -50% 0; }
+    /* Black-and-white figure: the yellow, the app icons and the phone are the only colour (colour-pop on mono) */
+    .hero__cut { position: absolute; inset: 0; z-index: 2; object-fit: contain; filter: grayscale(1) contrast(1.12) brightness(1.04) drop-shadow(0 24px 40px rgba(0,0,0,.28)); }
+    /* App cards: a tidy fan tucked behind the right side of the head and resting on the right shoulder.
+       Positions are % of the figure box (head spans ~43-73% across, right shoulder top ~30% down). */
+    .hero__deck { position: absolute; inset: 0; z-index: 1; animation: bob 6s ease-in-out infinite; }
+    .hero__icon { position: absolute; width: 16%; transform-origin: 50% 100%; rotate: var(--rot); }
+    .hero__icon > img { display: block; border-radius: 22%; filter: drop-shadow(0 12px 18px rgba(20,10,60,.35)) drop-shadow(0 0 12px var(--glow)); }
+    .hero__icon--capcut { left: 69%; top: 18.5%; --rot: -14deg; --glow: rgba(255,255,255,.7); }
+    .hero__icon--ae { left: 80%; top: 15%; --rot: -1deg; --glow: rgba(140,120,255,.8); }
+    .hero__icon--pr { left: 91%; top: 21%; --rot: 13deg; --glow: rgba(140,120,255,.8); }
+    /* iPhone 14 Pro (your photo) behind the left shoulder; its cut bottom fades out under the shoulder */
+    .hero__phone { position: absolute; z-index: 1; left: 4%; top: 13%; width: 22%; rotate: -12deg; animation: bob 6s ease-in-out infinite -3s; }
+    .hero__phone img { display: block; -webkit-mask-image: linear-gradient(#000 62%, transparent 96%); mask-image: linear-gradient(#000 62%, transparent 96%);
+      filter: drop-shadow(0 14px 22px rgba(0,0,0,.3)); }
+    @keyframes bob { 50% { translate: 0 -8px; } }
 
     /* ---------- 3. Frames grid (barrel scroll) ---------- */
     .frames { padding: 10px; perspective: 900px; background: var(--ink); }
@@ -89,6 +105,7 @@
     .about__photo { aspect-ratio: 4 / 5; background: #0d0d0d; overflow: hidden; }
     .about__photo img { object-fit: cover; object-position: 50% 8%; filter: grayscale(1) contrast(1.15) brightness(1.05); }
     .about__cap { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    .about__pills { display: flex; gap: 8px; }
     .pill { padding: 5px 12px; border-radius: 99px; background: var(--ink); color: var(--amber); }
     .about h2 { font: 400 clamp(44px, 5vw, 96px)/.95 var(--display); margin: 18px 0 6px; }
     .about__role { font: 400 clamp(12px, 1vw, 18px)/1 var(--display); letter-spacing: .06em; }
@@ -108,12 +125,12 @@
 
     @media (max-width: 760px) {
       .nav { grid-template-columns: 1fr auto; } .nav__links { display: none; }
-      .hero__cut { height: 70vh; }
+      .hero__fig { height: 70vh; }
       .frames__row { gap: 6px; margin-bottom: 6px; } .frames__row figure { border-radius: 8px; }
       .panel__inner { width: 92vw; } .panel__side { display: none; }
       .about__grid { grid-template-columns: 1fr; } .about__specs { grid-template-columns: 1fr; }
     }
-    @media (prefers-reduced-motion: reduce) { .nav__tc i { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .nav__tc i, .hero__deck, .hero__phone { animation: none; } }
   </style>
 </head>
 <body class="is-loading">
@@ -123,7 +140,7 @@
   </div>
 
   <header class="nav" data-theme="light">
-    <a class="nav__brand mono" href="#top"><b>SaiBaba</b><span>Video Editor</span></a>
+    <a class="nav__brand mono" href="#top"><b>N.SaiBaba</b><span>Video Editor</span></a>
     <div class="nav__tc mono" aria-hidden="true"><i></i><span class="tc">00:00:00:00</span><span>· 24 FPS · 4K</span></div>
     <nav aria-label="Sections"><ul class="nav__links mono"></ul></nav>
   </header>
@@ -132,7 +149,15 @@
     <section class="hero" id="top" data-nav="light">
       <div class="hero__card">
         <h1 class="hero__word" aria-label="Portfolio"></h1>
-        <img class="hero__cut" src="../assets/portrait-cutout.webp" alt="SaiBaba in a dark suit, adjusting his tie">
+        <div class="hero__fig">
+          <div class="hero__phone"><img src="../assets/creative/iphone-14-pro.webp" alt="iPhone 14 Pro, the camera I shoot on"></div>
+          <div class="hero__deck">
+            <span class="hero__icon hero__icon--capcut"><img src="../assets/creative/icon-capcut.webp" alt="CapCut"></span>
+            <span class="hero__icon hero__icon--ae"><img src="../assets/creative/icon-ae.webp" alt="Adobe After Effects"></span>
+            <span class="hero__icon hero__icon--pr"><img src="../assets/creative/icon-pr.webp" alt="Adobe Premiere Pro"></span>
+          </div>
+          <img class="hero__cut" src="../assets/creative/hero-cutout.webp" alt="N.SaiBaba in a dark suit and sunglasses, buttoning his jacket">
+        </div>
       </div>
     </section>
 
@@ -143,21 +168,21 @@
     <section class="about" id="about" data-nav="light" aria-labelledby="about-name">
       <div class="about__grid">
         <div>
-          <div class="about__photo"><img src="../assets/portrait-cutout.webp" alt="Black and white portrait of SaiBaba" loading="lazy"></div>
-          <div class="about__cap mono"><span>SaiBaba<br>Video Editor</span><a class="pill" href="https://www.youtube.com/@nsbforever" target="_blank" rel="noopener">YouTube ↗</a></div>
+          <div class="about__photo"><img src="../assets/portrait-cutout.webp" alt="Black and white portrait of N.SaiBaba" loading="lazy"></div>
+          <div class="about__cap mono"><span>N.SaiBaba<br>Video Editor</span><span class="about__pills"><a class="pill" href="https://www.instagram.com/nsbforever_7/" target="_blank" rel="noopener" aria-label="Instagram @nsbforever_7">Instagram ↗</a><a class="pill" href="https://www.youtube.com/@nsbforever" target="_blank" rel="noopener">YouTube ↗</a></span></div>
         </div>
         <div>
           <p class="mono">● NSB · Video Editor &amp; Content Producer · India</p>
-          <h2 id="about-name">SAIBABA</h2>
+          <h2 id="about-name">N.SAIBABA</h2>
           <p class="about__role">VIDEO EDITOR / CONTENT PRODUCER</p>
           <p class="about__quote">“I build edits around rhythm, mood and story.”</p>
-          <p class="about__bio">I’m an independent video editor and content producer. Since 2023 I’ve handled <strong>100+ end-to-end deliveries</strong>: reels, advertisements and cinematic edits for creators and media professionals.</p>
+          <p class="about__bio">I’m an independent video editor and content producer. Since 2023 I’ve handled <strong>100+ end-to-end deliveries</strong>: reels and cinematic edits for creators and media professionals. Off the timeline, I shoot stills on a Nikon D3400.</p>
           <dl class="about__specs">
-            <div><dt class="mono">Work</dt><dd>Reels<br>Advertisements<br>Cinematic edits</dd></div>
+            <div><dt class="mono">Work</dt><dd>Reels<br>Cinematic edits<br>Photography</dd></div>
             <div><dt class="mono">Since</dt><dd>2023 · Independent</dd></div>
             <div><dt class="mono">Based in</dt><dd>India</dd></div>
           </dl>
-          <p class="about__tags">Reels · Advertisements · Cinematic Edits · Motion Graphics · Content</p>
+          <p class="about__tags">Reels · Cinematic Edits · Motion Graphics · Photography · Content</p>
         </div>
       </div>
     </section>
@@ -167,10 +192,11 @@
       <h2 id="contact-title">LET’S MAKE<br>SOMETHING.</h2>
       <div class="contact__links mono">
         <a href="mailto:nagireddysaibaba321@gmail.com">Email ↗</a>
+        <a href="https://www.instagram.com/nsbforever_7/" target="_blank" rel="noopener">Instagram ↗</a>
         <a href="https://www.youtube.com/@nsbforever" target="_blank" rel="noopener">YouTube ↗</a>
         <a href="https://www.linkedin.com/in/sai-baba-nagi-reddy-02257836a/" target="_blank" rel="noopener">LinkedIn ↗</a>
         <a href="../index.html">Developer portfolio ↗</a>
-        <span>© 2026 SaiBaba</span>
+        <span>© 2026 N.SaiBaba</span>
       </div>
     </section>
   </main>
@@ -196,10 +222,10 @@
   const WORK = [
     { id: 'showreel', nav: 'Showreel', label: 'SHOWREEL', tag: '[ Selected works ]', kicker: 'Video editing', title: 'SHOWREEL', color: '#E3262E', side: ['Edits', '2023 —', '26'], img: still('nsb-reel', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
     { id: 'reels', nav: 'Reels', label: 'REELS', tag: '[ Short-form · 9:16 ]', kicker: 'For creators', title: 'REELS', color: '#F5F1E8', side: ['Short', 'form', '100+'], img: still('nsb-reels', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
-    { id: 'ads', nav: 'Ads', label: 'ADVERTISEMENT', tag: '[ Brand films ]', kicker: 'Commercial', title: 'ADS', color: '#2BC4D8', side: ['Brand', 'spots', '4K'], img: still('nsb-ads', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
+    { id: 'photography', nav: 'Photos', label: 'PHOTOGRAPHY', tag: '[ Shot on Nikon D3400 ]', kicker: 'Stills', title: 'PHOTOGRAPHY', color: '#F4F1EA', side: ['Travel', 'street', '18'], img: '../assets/creative/f08.webp', href: '#frames' },
     { id: 'cinematic', nav: 'Cinematic', label: 'CINEMATIC', tag: '[ Cinematic edits · 4K ]', kicker: 'Mood & rhythm', title: 'CINEMATIC', color: '#F7C600', side: ['Colour', 'grade', '24p'], img: still('nsb-cine', 1600, 900), href: 'https://www.youtube.com/@nsbforever' },
   ];
-  const NAME = 'SAIBABA', SLOT = 3; // loader: which letter cycles through frames
+  const NAME = 'N.SAIBABA', SLOT = 5; // loader: which letter cycles through frames
 
   /* ===== RENDER ===== */
   const $ = (s, r = document) => r.querySelector(s);
@@ -211,7 +237,7 @@
   $('.work').innerHTML = WORK.map(w => `
     <article class="panel" id="${w.id}"><div class="panel__inner">
       <div class="panel__head"><h2 class="panel__label">${w.label}</h2><span class="panel__tag mono">${w.tag}</span></div>
-      <a class="panel__card" href="${w.href}" target="_blank" rel="noopener" aria-label="Play ${w.label}">
+      <a class="panel__card" href="${w.href}" ${w.href.startsWith('#') ? '' : 'target="_blank" rel="noopener"'} aria-label="Open ${w.label}">
         <img src="${w.img}" alt="" loading="lazy">
         <div class="panel__side mono">${w.side.slice(0, 2).map(s => `<span>${s}</span>`).join('')}<b>${w.side[2]}</b></div>
         <div class="panel__title"><span class="panel__kicker mono">${w.kicker}</span><span class="panel__big" style="color:${w.color}">${w.title}</span></div>
@@ -250,6 +276,8 @@
       .to('.loader', { yPercent: -100, duration: reduced ? 0 : 1, ease: 'power4.inOut', delay: reduced ? 0 : .35 })
       .from('.hero__word span', { yPercent: 110, duration: reduced ? 0 : 1.1, ease: 'power4.out', stagger: reduced ? 0 : .045 }, '-=.35')
       .from('.hero__cut', { y: 120, opacity: 0, duration: reduced ? 0 : 1.2, ease: 'power3.out' }, '<.15')
+      .from('.hero__icon', { yPercent: 80, '--rot': '0deg', opacity: 0, duration: reduced ? 0 : 1, ease: 'back.out(1.4)', stagger: .1 }, '-=.6')
+      .from('.hero__phone', { yPercent: 50, opacity: 0, duration: reduced ? 0 : 1, ease: 'power3.out' }, '<')
       .add(() => { $('.loader').remove(); document.body.classList.remove('is-loading'); lenis.start(); });
   }
   $('.skip').addEventListener('click', enter);
@@ -259,7 +287,8 @@
     // Hero card shrinks and rounds off as the frames rise under it
     gsap.to('.hero__card', { scale: .9, borderRadius: 36, ease: 'none',
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero__cut', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to(['.hero__deck', '.hero__phone'], { y: -160, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero__fig', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 
     // Barrel: each row tilts back on entry, flat in the middle, tilts away on exit
     document.querySelectorAll('.frames__row').forEach(row => gsap.timeline({
