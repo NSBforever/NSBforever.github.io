@@ -141,33 +141,6 @@
   background: rgba(245, 218, 191, 0.08);
 }
 
-/* Grainy gradient behind every section: soft green light pools with grain. Static on purpose:
-   a drifting full-screen layer with a blend mode cost about a third of the scroll frame rate. */
-.aurora {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.aurora::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(28% 32% at 18% 30%, rgba(108, 21, 30, 0.40), transparent 70%),
-    radial-gradient(26% 30% at 82% 62%, rgba(245, 218, 191, 0.13), transparent 70%),
-    radial-gradient(34% 38% at 58% 104%, rgba(24, 88, 82, 0.40), transparent 70%),
-    radial-gradient(22% 26% at 70% 12%, rgba(24, 88, 82, 0.26), transparent 70%);
-}
-.aurora::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: var(--noise);
-  opacity: 0.05;
-}
-
 main, .footer { position: relative; z-index: 1; }
 /* Clip anything that pokes past the screen edges without creating a scroll container
    (so the sticky top bar keeps working) */
@@ -1359,3 +1332,122 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   .about__grid--no-edu .about__col--skills { grid-column: auto; }
 }
 
+
+/* ==========================================================================
+   RUNWAY LAYER — design rules from the Runway DESIGN.md (awesome-design-md),
+   applied in this site's bordo / deep green / cream palette:
+   one sans for text (Inter), tight film-title type, weights 400–600, small radii
+   (4–8px, no pills), zero shadows, uppercase micro-labels, and dark scenes that
+   alternate with a cream reading band. Kept on purpose: the PORTFOLIO poster word,
+   the serif "Hi, I'm" and the script signature.
+   ========================================================================== */
+
+/* ---------- Type ---------- */
+.section__title {
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+.eyebrow, .pipeline__label, .project__kicker, .skill-group__hub, .stat__label,
+.topbar__nav a, .topbar__brand, .topbar__status, .hero__loc, .footer, .link-arrow,
+.project__links a, .btn-cta, .quote__cta, .tag, .chip {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.hero__name {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(3rem, 5.4vw, 5.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-transform: none;
+}
+.hero__role {
+  font-size: clamp(0.85rem, 1.1vw, 0.95rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.hero__lead { line-height: 1.45; }
+.stat__num, .project__num, .pipeline__node, .edu__badge, .project__cover-title,
+.social__title, .contact-me__heading {
+  font-family: var(--font-body);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  text-transform: none;
+}
+.stat__num { font-size: clamp(2.2rem, 3.4vw, 3rem); }
+.project__num { font-size: 2rem; }
+.project__title {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-transform: none;
+}
+.pipeline__role { font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+.social__title { font-size: 1.15rem; font-weight: 500; letter-spacing: -0.02em; }
+.contact__title {
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-transform: none;
+  font-size: clamp(2.4rem, 4.2vw, 3.4rem);
+}
+.contact-me__heading { font-size: clamp(1.1rem, 2vw, 1.6rem); text-shadow: none; }
+
+/* ---------- Geometry: small radii, nothing pill-shaped ---------- */
+.project__card, .pipeline__card, .social { border-radius: 8px; }
+.project__media { border-radius: 6px; }
+.chip, .tag { border-radius: 4px; }
+.icon-btn, .btn-cta__circle, .social__icon, .edu__badge, .cert__logo, .hero__badge-mark { border-radius: 6px; }
+.pipeline__node { border-radius: 6px; }
+
+/* ---------- Zero shadows, no sheen, no glow ---------- */
+.project__card, .project__card:hover, .pipeline__card, .social, .social:hover, .social:focus-visible,
+.chip, .chip:hover, .skill-group.is-lit .chip, .topbar.is-stuck, .laptop__screen, .contact-me__core,
+.contact-me__badge:hover .contact-me__core, .tag { box-shadow: none; }
+.project__card::after, .pipeline__card::before, .pipeline__card::after, .project__glare { display: none; }
+.project__card, .social { transform: none; }          /* no pointer tilt: the interface stays still */
+.chip:hover { translate: none; }
+.stat:hover .stat__num { text-shadow: none; }
+.pipeline__line, .pipeline__packet, .circuit__line.is-lit { filter: none; }
+.hero__hello, .hero__name { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35); } /* readability over the photo only */
+.project__card { background: transparent; }
+.project__media { border: 0; }
+.quote { background: var(--bordo); }                  /* flat bordo block, no gradient */
+
+/* ---------- Cream reading band: Education, Skills (and the bordo quote on it) ---------- */
+.about {
+  background: var(--band);
+  color: var(--ink);
+  border-top: 0;
+}
+.about__col, .about__col--edu, .about__col--skills { border-color: var(--ink-line); }
+.about .section__title { color: var(--ink); }
+.about .eyebrow { color: var(--bordo); }
+.edu__school, .cert__issuer, .skill-group__hub { color: var(--ink-muted); }
+.edu__period { color: var(--bordo); }
+.edu__badge { border-color: var(--ink-line); background: transparent; color: var(--ink); }
+.cert { border-bottom-color: var(--ink-line); }
+.cert__logo { border-color: var(--ink-line); background: transparent; }
+.cert__logo:empty::before { background: var(--bordo); }
+a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--bordo); }
+.about .chip { background: transparent; border-color: rgba(11, 38, 36, 0.28); color: var(--ink); }
+.about .chip:hover { color: var(--ink); border-color: var(--bordo); }
+.circuit__line { stroke: rgba(11, 38, 36, 0.3); }
+.circuit__dot { fill: rgba(11, 38, 36, 0.3); }
+.circuit__line.is-lit { stroke: var(--bordo); }
+.circuit__dot.is-lit { fill: var(--bordo); }
+.skill-group__pin { border-color: rgba(11, 38, 36, 0.45); background: var(--band); }
+.skill-group.is-lit .skill-group__hub { color: var(--ink); }
+.skill-group.is-lit .skill-group__pin { background: var(--bordo); border-color: var(--bordo); }
+.skill-group.is-lit .chip { border-color: var(--bordo); }
+.quote { color: var(--text); }
+
+/* Leftover glows and see-through spots the token change didn't reach */
+.chip, .icon-btn, .social__icon, .edu__badge, .btn-cta__circle, .skill-group__pin,
+.pipeline__stage.is-reached .pipeline__node, .static .pipeline__node { box-shadow: none; }
+.social { background: var(--glass-fill); }             /* no pointer-following glow */
+.about .chip { background: var(--band); }              /* opaque, so the circuit lines pass behind */

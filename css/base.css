@@ -26,14 +26,17 @@
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-script: 'Allura', 'Brush Script MT', cursive;
 
-  /* Liquid glass: translucent fill with light catching the edges */
-  --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.035) 38%, rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.07) 100%);
-  --glass-edge: rgba(255, 255, 255, 0.13);
-  --glass-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-    inset 1px 0 0 rgba(255, 255, 255, 0.07),
-    0 24px 60px -28px rgba(0, 0, 0, 0.85);
+  /* Surfaces, Runway-style: flat fill, a hairline edge, no shadows (depth comes from
+     dark/cream section alternation, never from box-shadow) */
+  --glass-fill: rgba(245, 218, 191, 0.035);
+  --glass-edge: var(--line);
+  --glass-shadow: none;
+
+  /* Cream reading band (the Education & Skills row) and the ink used on it */
+  --band: #F3E4CF;
+  --ink: #0B2624;
+  --ink-muted: #47554F;
+  --ink-line: rgba(11, 38, 36, 0.16);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Film-grain texture (SVG noise) for the grainy backgrounds */
@@ -55,7 +58,8 @@ body {
   color: var(--text);
   font-family: var(--font-body);
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -65,7 +69,7 @@ img { height: auto; }
 a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 ul[role='list'], ol[role='list'] { list-style: none; }
-h1, h2, h3, h4 { font-weight: 600; line-height: 1.1; }
+h1, h2, h3, h4 { font-weight: 500; line-height: 1.05; }
 ::selection { background: var(--accent); color: var(--on-accent); }
 
 /* Native scrolling (no JS smooth-scroll library): smooth anchor jumps when motion is allowed,

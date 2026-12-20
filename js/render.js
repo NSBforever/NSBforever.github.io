@@ -209,13 +209,13 @@ function renderExperience(c) {
 }
 
 /**
- * Brand logo from the Simple Icons CDN, drawn in light grey to suit the dark theme.
+ * Brand logo from the Simple Icons CDN, drawn in dark green ink for the cream Skills band.
  * Decorative (empty alt) because the name is always written next to it;
  * if a slug doesn't exist the image just removes itself.
  */
 const logo = (slug, cls = 'logo') =>
   slug
-    ? `<img class="${cls}" src="https://cdn.simpleicons.org/${encodeURIComponent(slug)}/eadfcf" alt="" width="16" height="16" loading="lazy" decoding="async" onerror="this.remove()">`
+    ? `<img class="${cls}" src="https://cdn.simpleicons.org/${encodeURIComponent(slug)}/0b2624" alt="" width="16" height="16" loading="lazy" decoding="async" onerror="this.remove()">`
     : '';
 
 function renderAbout(c) {
