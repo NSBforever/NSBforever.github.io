@@ -162,20 +162,6 @@
 
 
 /* ==========================================================================
-   FILM GRAIN — jitter the noise tile so it feels like film, not a static texture
-   ========================================================================== */
-.motion-ok .grain { animation: grain 0.9s steps(5) infinite; }
-@keyframes grain {
-  0%   { transform: translate(0, 0); }
-  20%  { transform: translate(-40px, 25px); }
-  40%  { transform: translate(30px, -45px); }
-  60%  { transform: translate(-25px, -15px); }
-  80%  { transform: translate(45px, 35px); }
-  100% { transform: translate(0, 0); }
-}
-
-
-/* ==========================================================================
    REDUCED MOTION
    html.static is set when the OS asks for reduced motion (unless the visitor
    switched motion on with the toggle) or when the animation libraries fail.
@@ -186,7 +172,6 @@
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
-.static .grain { animation: none !important; }
 .static .project__card, .static .social, .static .laptop__inner { transform: none !important; }
 
 

@@ -1,7 +1,7 @@
 /**
- * scroll.js — Lenis smooth scrolling + GSAP ScrollTrigger animations.
+ * scroll.js — GSAP ScrollTrigger animations over native scrolling.
  *
- * GSAP, ScrollTrigger and Lenis are loaded as classic <script defer> tags in
+ * GSAP and ScrollTrigger are loaded as classic <script defer> tags in
  * index.html and read from `window` here. If motion is disabled (reduced
  * motion) or a library failed to load, the page falls back to a static layout.
  */
@@ -110,7 +110,7 @@ function initStatic(pipeline) {
    MAIN
    ========================================================================== */
 export function initScroll({ motion }) {
-  const { gsap, ScrollTrigger, Lenis } = window;
+  const { gsap, ScrollTrigger } = window;
   const pipeline = createPipeline();
 
   if (!motion || !gsap || !ScrollTrigger) {
@@ -120,36 +120,6 @@ export function initScroll({ motion }) {
 
   gsap.registerPlugin(ScrollTrigger);
 
-  /* ---------- Lenis smooth scroll, driven by GSAP's ticker so both stay in sync ---------- */
-  if (Lenis) {
-    const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
-
-    // In-page anchor links scroll through Lenis (and move focus for keyboard users)
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href^="#"]');
-      if (!a) return;
-      const id = a.getAttribute('href');
-      const target = id === '#top' ? document.body : id.length > 1 && qs(id);
-      if (!target) return;
-      e.preventDefault();
-      // Land just below the sticky top bar
-      const offset = id === '#top' ? 0 : -(qs('.topbar')?.offsetHeight || 0);
-      lenis.scrollTo(target, { offset, duration: 1.4 });
-      history.pushState(null, '', id);
-      const focusable = id === '#top' ? qs('#main') : target;
-      if (!focusable.hasAttribute('tabindex')) focusable.setAttribute('tabindex', '-1');
-      focusable.focus({ preventScroll: true });
-    });
-
-    // Locked while the intro loader plays
-    if (document.documentElement.classList.contains('is-intro')) {
-      lenis.stop();
-      addEventListener('intro:done', () => lenis.start(), { once: true });
-    }
-  }
   // The intro shrinks the page while triggers are created, so re-measure once it's done
   addEventListener('intro:done', () => ScrollTrigger.refresh(), { once: true });
 
@@ -261,22 +231,6 @@ export function initScroll({ motion }) {
       });
     });
   }
-
-  /* ---------- 3D section transitions ----------
-     Like pages turning: each block tips back in from below (rotateX + scale + rise),
-     sits flat while it fills the screen, then tilts away over the top as it leaves.
-     Scrubbed, so it plays forwards scrolling down and backwards scrolling up. */
-  gsap.utils.toArray('[data-scene]').forEach((el) => {
-    gsap.set(el, { transformPerspective: 1400 });
-    gsap.fromTo(el,
-      { rotateX: 16, scale: 0.88, y: 90, autoAlpha: 0.15, transformOrigin: '50% 0%' },
-      { rotateX: 0, scale: 1, y: 0, autoAlpha: 1, ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 40%', scrub: 0.6 } });
-    gsap.to(el, {
-      rotateX: -12, scale: 0.92, autoAlpha: 0.3, transformOrigin: '50% 100%', ease: 'none', immediateRender: false,
-      scrollTrigger: { trigger: el, start: 'bottom 45%', end: 'bottom top', scrub: 0.6 },
-    });
-  });
 
   // Recalculate once images and fonts have settled
   document.fonts?.ready.then(() => ScrollTrigger.refresh());

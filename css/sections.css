@@ -90,7 +90,7 @@
 
 
 /* ==========================================================================
-   GLOBAL CHROME — scroll progress, custom cursor, film grain
+   GLOBAL CHROME — scroll progress, custom cursor, background glow
    ========================================================================== */
 
 /* Scroll progress bar: JS sets scaleX(0..1) */
@@ -168,32 +168,11 @@
   opacity: 0.05;
 }
 
-/* Full-page 3D background (js/bg3d.js): fixed behind all content */
-.bg3d {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.5s var(--ease-out);
-}
-.bg3d.is-ready { opacity: 1; }
 main, .footer { position: relative; z-index: 1; }
-/* Sections tilting in 3D can project past the screen edges; clip that without
-   creating a scroll container (so the sticky top bar keeps working) */
+/* Clip anything that pokes past the screen edges without creating a scroll container
+   (so the sticky top bar keeps working) */
 .page { overflow-x: clip; }
 
-/* Film grain: SVG fractal noise tiled over everything at very low opacity */
-.grain {
-  position: fixed;
-  inset: -100px;
-  z-index: 250;
-  pointer-events: none;
-  opacity: 0.07;
-  background-image: var(--noise);
-}
 
 
 /* ==========================================================================
@@ -216,9 +195,7 @@ main, .footer { position: relative; z-index: 1; }
 }
 .topbar.is-stuck {
   padding-block: 10px;
-  background: rgba(11, 38, 36, 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  background: rgba(11, 38, 36, 0.94);
   border-bottom-color: rgba(255, 255, 255, 0.07);
 }
 .topbar__right { display: flex; align-items: center; gap: 20px; }
@@ -473,8 +450,6 @@ main, .footer { position: relative; z-index: 1; }
   border-radius: 50%;
   border: 1px solid rgba(245, 218, 191, 0.45);
   background: var(--bordo);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
   color: #fff;
 }
 .hero__badge-mark .icon { width: 18px; height: 18px; }
@@ -1003,10 +978,8 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
 
 
 /* ==========================================================================
-   LIQUID GLASS — translucent, blurred, edge-lit surfaces
-   Panels blur + saturate what's behind them (the 3D bubbles). Small controls
-   also bend it through the #liquid-glass SVG displacement filter in index.html
-   (Chromium); other browsers keep the plain blur declared just before it.
+   LIQUID GLASS — translucent, edge-lit surfaces
+   No backdrop blur: it re-blurred the page behind every card on each scroll frame.
    ========================================================================== */
 
 /* ---------- Panels ---------- */
@@ -1017,16 +990,6 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   box-shadow: var(--glass-shadow);
 }
 .project__card:hover { box-shadow: var(--glass-shadow), 0 30px 70px -30px rgba(245, 218, 191, 0.55); }
-/* Blur lives on a pseudo-layer so the card itself keeps preserve-3d for its tilt depth */
-.project__card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-}
 /* Specular light in the top-left corner, red bounce light bottom-right */
 .project__card::after,
 .pipeline__card::before {
@@ -1048,8 +1011,6 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   background: var(--glass-fill);
   border-color: var(--glass-edge);
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
 }
 /* Light sheen sweeps across on hover */
 .pipeline__card::after {
@@ -1064,16 +1025,13 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
 .pipeline__card:hover::after { translate: 120% 0; }
 
 .topbar.is-stuck {
-  background: linear-gradient(180deg, rgba(11, 38, 36, 0.6), rgba(11, 38, 36, 0.35)), var(--glass-fill);
+  background: linear-gradient(180deg, rgba(11, 38, 36, 0.96), rgba(11, 38, 36, 0.9)), var(--glass-fill);
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07), 0 10px 30px -20px rgba(0, 0, 0, 0.9);
 }
 
 /* ---------- Small controls (refractive) ---------- */
 .chip, .icon-btn, .social__icon, .edu__badge, .btn-cta__circle, .skill-group__pin {
   background: var(--glass-fill);
-  -webkit-backdrop-filter: blur(10px) saturate(180%);
-  backdrop-filter: blur(10px) saturate(180%);
-  backdrop-filter: url(#liquid-glass) blur(3px) saturate(180%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04),
@@ -1084,10 +1042,8 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
 .chip { padding-inline: 14px; }
 .skill-group__pin { border-radius: 3px; }
 
-/* Glass cursor ring: magnifies / bends whatever it passes over */
+/* Glass cursor ring */
 .cursor__ring {
-  -webkit-backdrop-filter: blur(1.5px) saturate(200%);
-  backdrop-filter: blur(1.5px) saturate(200%);
   background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.18), transparent 55%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
@@ -1183,8 +1139,6 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   background:
     radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.12), transparent 45%),
     var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
   text-decoration: none;
   transform: rotateX(var(--rx)) rotateY(var(--ry));
@@ -1317,8 +1271,6 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   background:
     radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.45), transparent 30%),
     radial-gradient(circle at 50% 60%, rgba(245, 218, 191, 0.55), rgba(245, 218, 191, 0.12) 70%);
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  backdrop-filter: blur(8px) saturate(180%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 40px rgba(245, 218, 191, 0.45);
   transition: scale 0.45s var(--spring), box-shadow 0.4s;
 }
