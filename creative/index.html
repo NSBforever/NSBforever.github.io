@@ -112,11 +112,13 @@
        per card, so side cards shrink, dim and turn away while the centred one faces you. */
     .rail { --cw: min(320px, calc((100vh - 270px) * 9 / 16)); position: relative; width: 100vw; margin-left: calc(50% - 50vw); }
     .rail__track { position: relative; display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-      padding: 12px calc(50vw - var(--cw) / 2); perspective: 1400px; scrollbar-width: none; cursor: grab; }
+      padding: 12px calc(50vw - var(--cw) / 2); scrollbar-width: none; cursor: grab; }
     .rail__track::-webkit-scrollbar { display: none; }
     .rail__track.is-drag { scroll-snap-type: none; cursor: grabbing; }
-    .rail__track .reel { flex: 0 0 var(--cw); scroll-snap-align: center; --a: max(var(--d, 0), calc(var(--d, 0) * -1));
-      transform: translateX(calc(var(--d, 0) * -9%)) rotateY(calc(var(--d, 0) * 18deg)) scale(calc(1 - var(--a) * .16)); opacity: calc(1 - var(--a) * .5); }
+    /* The slot snaps; the card inside tilts. (Snapping on the tilted card itself lands off-centre: snap reads the transformed box.) */
+    .rail__slot { flex: 0 0 var(--cw); scroll-snap-align: center; --a: max(var(--d, 0), calc(var(--d, 0) * -1)); }
+    .rail__slot .reel {
+      transform: perspective(1400px) translateX(calc(var(--d, 0) * -9%)) rotateY(calc(var(--d, 0) * 18deg)) scale(calc(1 - var(--a) * .16)); opacity: calc(1 - var(--a) * .5); }
     .rail__btn { position: absolute; z-index: 3; top: 50%; translate: -50% -50%; width: 52px; aspect-ratio: 1; border: 0; border-radius: 50%;
       background: var(--label); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: scale .25s, opacity .25s; }
     .rail__btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -308,12 +310,12 @@
     { id: 'showreel', nav: 'Showreel', label: 'SHOWREEL', tag: '[ Selected works ]', kicker: 'College life · VIT Vellore', title: 'SHOWREEL', color: '#E3262E', side: ['Edits', '2023 —', '26'],
       img: 'https://i.ytimg.com/vi/9gFX4q-UfCE/maxresdefault.jpg', href: 'https://youtu.be/9gFX4q-UfCE', watch: '4th Year College Life of a VIT Vellore Student' },
     // Most-viewed Shorts on youtube.com/@nsbforever (Popular tab); view counts as of Dec 2026
-    // fill: the clip is letterboxed inside its 9:16 frame, so zoom past the black bars (16:9 → 3.16, 2.39:1 → 3.71)
+    // fill: the clip is letterboxed inside its 9:16 frame, so zoom past the black bars (frame height ÷ picture height)
     { id: 'reels', nav: 'Reels', label: 'REELS', tag: '[ YouTube · most viewed ]', reels: [
       { ...yt('gufywE8HBx4'), title: 'Pavaneswara · Power Star birthday edit', views: '6.2K' },
       { ...yt('ACoQzX_OZ7w'), title: 'Jailer 3 · Diwali Edition', views: '5.6K', fill: 3.16 },
       { ...yt('hIu54INcjW0'), title: 'Expo 2.0 · Riviera 2024, VIT', views: '3.3K' },
-      { ...yt('lFS6Z1X8uUs'), title: 'Tirumala at 4 AM', views: '3.2K', fill: 3.16 },
+      { ...yt('lFS6Z1X8uUs'), title: 'Tirumala at 4 AM', views: '3.2K', fill: 3.6 },
       { ...yt('lbBa3juZAUU'), title: 'Khaleja · re-release', views: '2.3K' },
       { ...yt('PhthXlNlfUE'), title: 'Pongal at VIT, Vellore', views: '2.2K' },
       { ...yt('FRUKtnu1yGA'), title: 'Peace', views: '2K' },
@@ -323,8 +325,13 @@
     // Covers are saved locally: Instagram's own image links expire after a few days.
     { id: 'cinematic', nav: 'Cinematic', label: 'CINEMATIC', tag: '[ Instagram · most viewed ]', reels: [
       { ...ig('DD8zEkjzJZs'), title: 'Tirumala', views: '1M' },
-      { ...ig('DgPqr-xTaRG'), title: '7 down, 1 more to go', views: '280K' },
-      { ...ig('DfZoJSfzTgi'), title: 'Following the trend', views: '7.6K' } ],
+      { ...ig('DgPqr-xTaRG'), title: '7 down, 1 more to go', views: '333K' },
+      { ...ig('DguoYHxz1L1'), title: 'VIT Vellore static shots', views: '12.3K' },
+      { ...ig('DfZoJSfzTgi'), title: 'Following the trend', views: '7.6K' },
+      { ...ig('DgzyjGmR9xR'), title: 'Wanted for crimes against common sense', views: '7.5K' },
+      { ...ig('DhFwUb9xGUo'), title: 'Tirumala · heaven on earth', views: '5K' },
+      { ...ig('DUk2gDDkR0U'), title: 'Master of none', views: '3.2K' },
+      { ...ig('DgfKXTlxOhd'), title: 'Cooked?', views: '3.1K' } ],
       more: 'https://drive.google.com/drive/folders/1ecypTtTv7FJc_BRRamRwKu7IBvg81ZE3?usp=drive_link' },
   ];
   const NAME = 'N.SAIBABA', SLOT = 5; // loader: which letter cycles through frames
@@ -351,12 +358,12 @@
       ${w.reels ? `<div class="rail">
         <button class="rail__btn rail__btn--prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
         <div class="rail__track" tabindex="0" aria-label="${w.label}: swipe or use the arrow keys">${w.reels.map((r, i) => `
-          <a class="reel" href="${r.href}" target="_blank" rel="noopener" draggable="false" aria-label="Watch ${r.title} on ${r.site}">
+          <div class="rail__slot"><a class="reel" href="${r.href}" target="_blank" rel="noopener" draggable="false" aria-label="Watch ${r.title} on ${r.site}">
             <img src="${r.img}" alt="" loading="lazy" draggable="false"${r.fill ? ` style="scale:${r.fill}"` : ''}>
             <span class="reel__n mono">${String(i + 1).padStart(2, '0')}</span>
             <span class="reel__meta"><b>${r.title}</b><span class="mono">${r.views} views</span></span>
             <span class="play" aria-hidden="true"></span>
-          </a>`).join('')}</div>
+          </a></div>`).join('')}</div>
         <button class="rail__btn rail__btn--next" type="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>` : `
       <a class="panel__card" href="${w.href}" ${w.href.startsWith('#') ? '' : 'target="_blank" rel="noopener"'} aria-label="${w.watch ? `Watch ${w.watch} on YouTube` : `Open ${w.label}`}">
@@ -428,7 +435,7 @@
     track.addEventListener('pointercancel', release);
     // A drag never opens a reel; clicking a side card brings it to the centre instead of opening it
     track.addEventListener('click', e => {
-      const c = e.target.closest('.reel');
+      const c = e.target.closest('.rail__slot');
       if (moved) { e.preventDefault(); moved = false; return; }
       if (c && Math.abs(parseFloat(c.style.getPropertyValue('--d'))) > .4) { e.preventDefault(); centreOn(c); }
     });
