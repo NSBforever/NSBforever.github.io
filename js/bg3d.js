@@ -24,7 +24,7 @@ export function initBackground3D(canvas) {
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x161c1a, 0.045); // fades distant dust
+  scene.fog = new THREE.FogExp2(0x0b2624, 0.045); // fades distant dust
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 120);
   camera.position.set(0, 0, 6);
   const dotTex = makeRadialTexture();
@@ -34,10 +34,10 @@ export function initBackground3D(canvas) {
   const N = 1200;
   const pos = new Float32Array(N * 3);
   const col = new Float32Array(N * 3);
-  const red = new THREE.Color(0x9fc7b8);
+  const red = new THREE.Color(0xf5dabf);
   for (let i = 0; i < N; i++) {
     pos.set([rand(-17, 17), 8 - Math.random() * (DEPTH + 20), rand(-32, -2)], i * 3);
-    const c = Math.random() < 0.18 ? new THREE.Color(0x808080) : red.clone().multiplyScalar(rand(0.4, 1.2));
+    const c = Math.random() < 0.18 ? new THREE.Color(0x9b3640) : red.clone().multiplyScalar(rand(0.4, 1.2));
     col.set([c.r, c.g, c.b], i * 3);
   }
   const dustGeo = new THREE.BufferGeometry();
@@ -63,7 +63,7 @@ export function initBackground3D(canvas) {
     const mat = makeBubbleMaterial({ iridescence: 0.5, wobble: 0.07, seed: i * 2.3 });
     const mesh = new THREE.Mesh(bigGeo, mat);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: haloTex, color: 0x9fc7b8, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending,
+      map: haloTex, color: 0xf5dabf, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending,
     }));
     const group = new THREE.Group();
     group.add(halo, mesh);

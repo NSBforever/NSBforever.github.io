@@ -48,7 +48,7 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-export function makeBubbleMaterial({ color = 0x9fc7b8, opacity = 1, iridescence = 0.4, wobble = 0.05, seed = Math.random() * 10 } = {}) {
+export function makeBubbleMaterial({ color = 0xf5dabf, opacity = 1, iridescence = 0.4, wobble = 0.05, seed = Math.random() * 10 } = {}) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: new THREE.Color(color) },

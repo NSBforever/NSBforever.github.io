@@ -16,8 +16,8 @@
   display: grid;
   place-items: center;
   background:
-    radial-gradient(40% 40% at 50% 50%, rgba(159, 199, 184, 0.16), transparent 70%),
-    #060606;
+    radial-gradient(40% 40% at 50% 50%, rgba(245, 218, 191, 0.16), transparent 70%),
+    #081D1B;
   -webkit-mask: radial-gradient(circle at 50% 50%, transparent var(--hole), #000 calc(var(--hole) + 1px));
   mask: radial-gradient(circle at 50% 50%, transparent var(--hole), #000 calc(var(--hole) + 1px));
 }
@@ -29,13 +29,13 @@
   aspect-ratio: 1;
   border-radius: 50%;
   /* Glass bubble: faint fill, bright rim, coloured inner edges, red outer glow */
-  background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.02) 0 55%, rgba(159, 199, 184, 0.10) 72%, rgba(205, 230, 220, 0.22) 100%);
+  background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.02) 0 55%, rgba(245, 218, 191, 0.10) 72%, rgba(250, 236, 220, 0.22) 100%);
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
-    inset 0 0 40px rgba(205, 230, 220, 0.35),
+    inset 0 0 40px rgba(250, 236, 220, 0.35),
     inset 18px -22px 60px rgba(90, 170, 200, 0.14),
     inset -14px 16px 40px rgba(0, 200, 255, 0.10),
-    0 0 80px rgba(159, 199, 184, 0.35);
+    0 0 80px rgba(245, 218, 191, 0.35);
 }
 /* Specular highlight */
 .intro__bubble::before {
@@ -54,7 +54,7 @@
   inset: -1px;
   border-radius: 50%;
   padding: 3px;
-  background: conic-gradient(from 0deg, rgba(159, 199, 184, 0.9), rgba(205, 230, 220, 0.5), rgba(90, 170, 200, 0.45), rgba(60, 200, 255, 0.35), rgba(159, 199, 184, 0.9));
+  background: conic-gradient(from 0deg, rgba(245, 218, 191, 0.9), rgba(250, 236, 220, 0.5), rgba(90, 170, 200, 0.45), rgba(60, 200, 255, 0.35), rgba(245, 218, 191, 0.9));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -84,8 +84,8 @@
   width: var(--s); height: var(--s);
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.6), rgba(205, 230, 220, 0.15) 45%, transparent 70%);
-  box-shadow: 0 0 14px rgba(159, 199, 184, 0.6);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.6), rgba(250, 236, 220, 0.15) 45%, transparent 70%);
+  box-shadow: 0 0 14px rgba(245, 218, 191, 0.6);
 }
 
 
@@ -138,7 +138,7 @@
 }
 .cursor.is-hover .cursor__ring {
   border-color: var(--accent);
-  background: rgba(159, 199, 184, 0.08);
+  background: rgba(245, 218, 191, 0.08);
 }
 
 /* Grainy gradient behind every section: soft green light pools with grain. Static on purpose:
@@ -155,10 +155,10 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(28% 32% at 18% 30%, rgba(47, 107, 94, 0.42), transparent 70%),
-    radial-gradient(26% 30% at 82% 62%, rgba(159, 199, 184, 0.13), transparent 70%),
-    radial-gradient(34% 38% at 58% 104%, rgba(63, 100, 88, 0.38), transparent 70%),
-    radial-gradient(22% 26% at 70% 12%, rgba(63, 100, 88, 0.22), transparent 70%);
+    radial-gradient(28% 32% at 18% 30%, rgba(108, 21, 30, 0.40), transparent 70%),
+    radial-gradient(26% 30% at 82% 62%, rgba(245, 218, 191, 0.13), transparent 70%),
+    radial-gradient(34% 38% at 58% 104%, rgba(24, 88, 82, 0.40), transparent 70%),
+    radial-gradient(22% 26% at 70% 12%, rgba(24, 88, 82, 0.26), transparent 70%);
 }
 .aurora::after {
   content: '';
@@ -216,7 +216,7 @@ main, .footer { position: relative; z-index: 1; }
 }
 .topbar.is-stuck {
   padding-block: 10px;
-  background: rgba(22, 28, 26, 0.72);
+  background: rgba(11, 38, 36, 0.72);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
   border-bottom-color: rgba(255, 255, 255, 0.07);
@@ -301,10 +301,10 @@ main, .footer { position: relative; z-index: 1; }
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(26% 34% at 52% 30%, rgba(159, 199, 184, 0.22), transparent 72%),
-    radial-gradient(38% 52% at 8% 82%, rgba(47, 107, 94, 0.45), transparent 70%),
-    radial-gradient(30% 40% at 92% 14%, rgba(63, 100, 88, 0.42), transparent 70%),
-    radial-gradient(24% 28% at 96% 96%, rgba(159, 199, 184, 0.10), transparent 70%),
+    radial-gradient(26% 34% at 52% 30%, rgba(245, 218, 191, 0.14), transparent 72%),
+    radial-gradient(38% 52% at 8% 82%, rgba(108, 21, 30, 0.55), transparent 70%),
+    radial-gradient(30% 40% at 92% 14%, rgba(24, 88, 82, 0.48), transparent 70%),
+    radial-gradient(24% 28% at 96% 96%, rgba(245, 218, 191, 0.10), transparent 70%),
     linear-gradient(180deg, transparent 60%, var(--bg) 100%),
     var(--bg);
 }
@@ -346,7 +346,7 @@ main, .footer { position: relative; z-index: 1; }
 .hero__wordpart { display: flex; overflow: hidden; padding-bottom: 0.04em; }
 .hero__letter {
   display: inline-block;
-  background: linear-gradient(180deg, #9FC7B8 0%, #5E8A7B 52%, rgba(47, 74, 65, 0.12) 100%);
+  background: linear-gradient(180deg, #F5DABF 0%, #EDCAA9 36%, #8C2430 70%, rgba(108, 21, 30, 0.16) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -413,7 +413,7 @@ main, .footer { position: relative; z-index: 1; }
   line-height: 0.92;
   letter-spacing: 0.005em;
   text-transform: uppercase;
-  color: #F4F3EC;
+  color: #F8EBD9;
   text-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
 }
 .hero__role {
@@ -429,7 +429,7 @@ main, .footer { position: relative; z-index: 1; }
   margin-top: 14px;
   max-width: 44ch;
   font-size: 0.92rem;
-  color: #c9cec9;
+  color: #D9CDBB;
 }
 .hero__loc {
   display: flex;
@@ -462,7 +462,7 @@ main, .footer { position: relative; z-index: 1; }
   margin-bottom: clamp(48px, 12vh, 140px);
   font-size: 0.82rem;
   line-height: 1.5;
-  color: #d7dbd6;
+  color: #E3D7C5;
 }
 .hero__badge-mark {
   flex: none;
@@ -471,8 +471,8 @@ main, .footer { position: relative; z-index: 1; }
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  border: 1px solid rgba(159, 199, 184, 0.45);
-  background: rgba(22, 28, 26, 0.35);
+  border: 1px solid rgba(245, 218, 191, 0.45);
+  background: var(--bordo);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   color: #fff;
@@ -502,7 +502,7 @@ main, .footer { position: relative; z-index: 1; }
   letter-spacing: 0.14em;
   line-height: 1.6;
   text-transform: uppercase;
-  color: #cfcfcf;
+  color: #DCCFBD;
 }
 
 /* Tablets and phones: big word, photo, the intro over the photo's faded base, then the stats */
@@ -555,7 +555,7 @@ main, .footer { position: relative; z-index: 1; }
   transition: transform 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out), border-color 0.4s;
 }
 .project__card.is-tilting { transition: transform 0.12s linear, box-shadow 0.6s var(--ease-out); }
-.project__card:hover { box-shadow: 0 30px 60px -30px rgba(159, 199, 184, 0.45); }
+.project__card:hover { box-shadow: 0 30px 60px -30px rgba(245, 218, 191, 0.45); }
 
 .project__media {
   position: relative;
@@ -602,7 +602,7 @@ main, .footer { position: relative; z-index: 1; }
 .project__desc {
   padding-inline: 8px;
   font-size: 0.88rem;
-  color: #a9a9a9;
+  color: #BBAE9A;
   transform: translateZ(20px);
 }
 .project .tags { padding-inline: 8px; transform: translateZ(20px); }
@@ -675,11 +675,11 @@ main, .footer { position: relative; z-index: 1; }
   stroke: var(--accent);
   stroke-width: 2;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 6px rgba(159, 199, 184, 0.7));
+  filter: drop-shadow(0 0 6px rgba(245, 218, 191, 0.7));
 }
 .pipeline__packet {
   fill: #fff;
-  filter: drop-shadow(0 0 4px #C4E2D6) drop-shadow(0 0 10px var(--accent));
+  filter: drop-shadow(0 0 4px #FBEBDA) drop-shadow(0 0 10px var(--accent));
 }
 
 .pipeline__list {
@@ -728,7 +728,7 @@ main, .footer { position: relative; z-index: 1; }
   margin: 16px 0;
   padding-left: 18px;
   font-size: 0.9rem;
-  color: #bdbdbd;
+  color: #C7BBA8;
 }
 .pipeline__points li::marker { color: var(--accent); }
 .pipeline__stage--end .pipeline__card {
@@ -736,8 +736,8 @@ main, .footer { position: relative; z-index: 1; }
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: linear-gradient(120deg, rgba(159, 199, 184, 0.16), transparent 70%), var(--surface);
-  border-color: rgba(159, 199, 184, 0.4);
+  background: linear-gradient(120deg, rgba(245, 218, 191, 0.16), transparent 70%), var(--surface);
+  border-color: rgba(245, 218, 191, 0.4);
 }
 .pipeline__stage--end .pipeline__role { font-size: 1.05rem; }
 
@@ -841,7 +841,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   transition: stroke 0.35s, opacity 0.35s;
 }
 .circuit__dot { fill: #3a3a3a; transition: fill 0.35s, opacity 0.35s; }
-.circuit__line.is-lit { stroke: var(--accent); filter: drop-shadow(0 0 3px rgba(159, 199, 184, 0.9)); }
+.circuit__line.is-lit { stroke: var(--accent); filter: drop-shadow(0 0 3px rgba(245, 218, 191, 0.9)); }
 .circuit__dot.is-lit { fill: var(--accent); }
 .circuit__line.is-dim, .circuit__dot.is-dim { opacity: 0.25; }
 
@@ -899,10 +899,10 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   overflow: hidden;
   padding: clamp(48px, 6vw, 72px) var(--gutter);
   background:
-    radial-gradient(80% 60% at 100% 0%, rgba(159, 199, 184, 0.22), transparent 70%),
-    linear-gradient(165deg, #2F4A41 0%, #1F302A 55%, #141B18 100%);
+    radial-gradient(80% 60% at 100% 0%, rgba(245, 218, 191, 0.22), transparent 70%),
+    linear-gradient(165deg, #8A1F2A 0%, #6C151E 50%, #3E0B11 100%);
 }
-.quote__mark { width: 44px; height: 44px; color: #C4E2D6; }
+.quote__mark { width: 44px; height: 44px; color: #FBEBDA; }
 .quote__text {
   margin-top: 24px;
   font-size: clamp(1.1rem, 1.6vw, 1.35rem);
@@ -927,7 +927,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   text-transform: uppercase;
   text-decoration: none;
 }
-.quote__cta .icon { width: 16px; height: 16px; color: #C4E2D6; }
+.quote__cta .icon { width: 16px; height: 16px; color: #FBEBDA; }
 
 
 /* ==========================================================================
@@ -952,7 +952,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   text-transform: uppercase;
 }
 .contact__title .icon { width: 22px; height: 22px; margin-top: 0.5em; color: var(--accent); }
-.contact__text { margin-top: 20px; max-width: 36ch; color: #a9a9a9; font-size: 0.92rem; }
+.contact__text { margin-top: 20px; max-width: 36ch; color: #BBAE9A; font-size: 0.92rem; }
 
 .btn-cta {
   display: inline-flex;
@@ -1016,7 +1016,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   border-radius: 18px;
   box-shadow: var(--glass-shadow);
 }
-.project__card:hover { box-shadow: var(--glass-shadow), 0 30px 70px -30px rgba(159, 199, 184, 0.55); }
+.project__card:hover { box-shadow: var(--glass-shadow), 0 30px 70px -30px rgba(245, 218, 191, 0.55); }
 /* Blur lives on a pseudo-layer so the card itself keeps preserve-3d for its tilt depth */
 .project__card::before {
   content: '';
@@ -1037,7 +1037,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   pointer-events: none;
   background:
     radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, 0.11), transparent 45%),
-    radial-gradient(80% 60% at 100% 100%, rgba(159, 199, 184, 0.10), transparent 60%);
+    radial-gradient(80% 60% at 100% 100%, rgba(245, 218, 191, 0.10), transparent 60%);
 }
 .project__media { border-radius: 12px; }
 .project__glare { border-radius: inherit; }
@@ -1064,7 +1064,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
 .pipeline__card:hover::after { translate: 120% 0; }
 
 .topbar.is-stuck {
-  background: linear-gradient(180deg, rgba(22, 28, 26, 0.6), rgba(22, 28, 26, 0.35)), var(--glass-fill);
+  background: linear-gradient(180deg, rgba(11, 38, 36, 0.6), rgba(11, 38, 36, 0.35)), var(--glass-fill);
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07), 0 10px 30px -20px rgba(0, 0, 0, 0.9);
 }
 
@@ -1111,7 +1111,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
 .icon-btn:hover, .btn-cta:hover .btn-cta__circle, .social:hover .social__icon { scale: 1.1; }
 .chip:hover {
   translate: 0 -3px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 24px -10px rgba(159, 199, 184, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 24px -10px rgba(245, 218, 191, 0.65);
 }
 /* Press: springy squash */
 .icon-btn:active, .btn-cta:active .btn-cta__circle, .chip:active,
@@ -1120,7 +1120,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
 
 /* Project links: underline draws in from the left */
 .project__links a {
-  border-bottom-color: rgba(159, 199, 184, 0.35);
+  border-bottom-color: rgba(245, 218, 191, 0.35);
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
   transition: background-size 0.5s var(--ease-out);
 }
@@ -1128,7 +1128,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
 
 /* Stats glow on hover */
 .stat__num { transition: text-shadow 0.4s; }
-.stat:hover .stat__num { text-shadow: 0 0 26px rgba(159, 199, 184, 0.75); }
+.stat:hover .stat__num { text-shadow: 0 0 26px rgba(245, 218, 191, 0.75); }
 
 /* Ripple element injected by interactions.js on press */
 .ripple {
@@ -1137,7 +1137,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   width: var(--rs); height: var(--rs);
   margin: calc(var(--rs) / -2) 0 0 calc(var(--rs) / -2);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.45), rgba(205, 230, 220, 0.15) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.45), rgba(250, 236, 220, 0.15) 45%, transparent 70%);
   pointer-events: none;
   animation: ripple 0.7s var(--ease-out) forwards;
 }
@@ -1192,8 +1192,8 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
 }
 .social.is-tilting { transition: transform 0.12s linear, border-color 0.3s, box-shadow 0.4s; }
 .social:hover, .social:focus-visible {
-  border-color: rgba(159, 199, 184, 0.55);
-  box-shadow: var(--glass-shadow), 0 18px 40px -18px rgba(159, 199, 184, 0.6);
+  border-color: rgba(245, 218, 191, 0.55);
+  box-shadow: var(--glass-shadow), 0 18px 40px -18px rgba(245, 218, 191, 0.6);
 }
 .social__icon {
   display: grid;
@@ -1238,8 +1238,8 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   border-bottom-width: 14px;
   border-radius: 14px 14px 0 0;
   background:
-    radial-gradient(50% 60% at 50% 45%, rgba(159, 199, 184, 0.28), transparent 70%),
-    linear-gradient(160deg, #18201d, #161c1a 60%);
+    radial-gradient(50% 60% at 50% 45%, rgba(245, 218, 191, 0.28), transparent 70%),
+    linear-gradient(160deg, #0E2C29, #0B2624 60%);
   box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px #2a2a2a;
 }
 /* Light sweeping across the glass of the screen */
@@ -1266,8 +1266,8 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   width: 12px; height: 12px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.6), rgba(205, 230, 220, 0.15) 45%, transparent 70%);
-  box-shadow: 0 0 10px rgba(159, 199, 184, 0.6);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.6), rgba(250, 236, 220, 0.15) 45%, transparent 70%);
+  box-shadow: 0 0 10px rgba(245, 218, 191, 0.6);
   pointer-events: none;
 }
 .laptop__bubble:nth-of-type(1) { left: 14%; }
@@ -1316,14 +1316,14 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   border: 1px solid var(--glass-edge);
   background:
     radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.45), transparent 30%),
-    radial-gradient(circle at 50% 60%, rgba(159, 199, 184, 0.55), rgba(159, 199, 184, 0.12) 70%);
+    radial-gradient(circle at 50% 60%, rgba(245, 218, 191, 0.55), rgba(245, 218, 191, 0.12) 70%);
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   backdrop-filter: blur(8px) saturate(180%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 40px rgba(159, 199, 184, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 40px rgba(245, 218, 191, 0.45);
   transition: scale 0.45s var(--spring), box-shadow 0.4s;
 }
 .contact-me__core .icon { width: 30%; height: 30%; rotate: -45deg; transition: rotate 0.45s var(--spring); }
-.contact-me__badge:hover .contact-me__core { scale: 1.08; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 60px rgba(159, 199, 184, 0.7); }
+.contact-me__badge:hover .contact-me__core { scale: 1.08; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 60px rgba(245, 218, 191, 0.7); }
 .contact-me__badge:hover .contact-me__core .icon { rotate: 0deg; }
 .contact-me__badge:active .contact-me__core { scale: 0.92; }
 /* Little glowing bubbles orbiting the badge */
@@ -1333,8 +1333,8 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   width: 10px; height: 10px;
   margin: -5px 0 0 -5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #fff, rgba(205, 230, 220, 0.6) 50%, transparent 70%);
-  box-shadow: 0 0 12px rgba(159, 199, 184, 0.9);
+  background: radial-gradient(circle at 30% 30%, #fff, rgba(250, 236, 220, 0.6) 50%, transparent 70%);
+  box-shadow: 0 0 12px rgba(245, 218, 191, 0.9);
   pointer-events: none;
 }
 .contact-me__heading {
@@ -1344,9 +1344,9 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   line-height: 1;
   text-transform: uppercase;
   color: var(--text);
-  text-shadow: 0 0 28px rgba(159, 199, 184, 0.55);
+  text-shadow: 0 0 28px rgba(245, 218, 191, 0.55);
 }
-.cert__logo .icon { width: 14px; height: 14px; color: #e6e6e6; }
+.cert__logo .icon { width: 14px; height: 14px; color: #EADFCF; }
 
 /* ==========================================================================
    Customisations (NSB) — additions on top of the original design
@@ -1362,10 +1362,10 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   gap: 10px;
   padding: clamp(18px, 2.4vw, 28px);
   background:
-    radial-gradient(120% 90% at 100% 0%, rgba(159, 199, 184, 0.28), transparent 55%),
+    radial-gradient(120% 90% at 100% 0%, rgba(245, 218, 191, 0.28), transparent 55%),
     linear-gradient(#151515 1px, transparent 1px) 0 0 / 100% 20%,
     linear-gradient(90deg, #151515 1px, transparent 1px) 0 0 / 12.5% 100%,
-    #121816;
+    #0A2321;
   transition: transform 0.9s var(--ease-out);
 }
 .project__card:hover .project__cover { transform: scale(1.045); }

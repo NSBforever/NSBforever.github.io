@@ -107,7 +107,7 @@
 .static .pipeline__node {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 0 0 6px rgba(159, 199, 184, 0.15), 0 0 24px rgba(159, 199, 184, 0.6);
+  box-shadow: 0 0 0 6px rgba(245, 218, 191, 0.15), 0 0 24px rgba(245, 218, 191, 0.6);
 }
 .motion-ok .pipeline__stage.is-reached .pipeline__node { animation: node-pop 0.6s var(--ease-out); }
 @keyframes node-pop {

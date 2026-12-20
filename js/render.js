@@ -215,7 +215,7 @@ function renderExperience(c) {
  */
 const logo = (slug, cls = 'logo') =>
   slug
-    ? `<img class="${cls}" src="https://cdn.simpleicons.org/${encodeURIComponent(slug)}/e6e6e6" alt="" width="16" height="16" loading="lazy" decoding="async" onerror="this.remove()">`
+    ? `<img class="${cls}" src="https://cdn.simpleicons.org/${encodeURIComponent(slug)}/eadfcf" alt="" width="16" height="16" loading="lazy" decoding="async" onerror="this.remove()">`
     : '';
 
 function renderAbout(c) {

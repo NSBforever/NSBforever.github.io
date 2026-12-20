@@ -4,20 +4,23 @@
 
 /* ---------- Design tokens ---------- */
 :root {
-  /* Palette "green-black-bone" (Taste Skill): near-black green ground, bone ink, sage accent */
-  --bg: #161C1A;
-  --bg-2: #1A211F;
-  --surface: #1F2725;
-  --line: #2A3330;
-  --line-strong: #3A4541;
-  --accent: #9FC7B8;
-  --accent-dark: #3F6458;
-  /* Sage passes WCAG AA for small text on --bg (about 9:1) */
-  --accent-text: #9FC7B8;
+  /* Palette "bordo-green-cream": deep green ground, cream ink and highlights, bordo for solid accent blocks.
+     Bordo is never used as text on the green: it fails contrast there. */
+  --bg: #0B2624;
+  --bg-2: #0E2C29;
+  --surface: #123430;
+  --line: #1E4541;
+  --line-strong: #2D5650;
+  --accent: #F5DABF;
+  --bordo: #6C151E;
+  --bordo-deep: #4A0E14;
+  --accent-dark: #6C151E;
+  /* Cream passes WCAG AA for small text on --bg (about 12:1) */
+  --accent-text: #F5DABF;
   /* Text on an accent fill */
-  --on-accent: #0F1513;
-  --text: #E3E2DA;
-  --muted: #949C97;
+  --on-accent: #4A0E14;
+  --text: #F2E6D6;
+  --muted: #B3A792;
 
   --font-display: 'Anton', 'Bebas Neue', Impact, 'Arial Narrow Bold', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -140,7 +143,7 @@ main:focus { outline: none; }
   padding: 6px 10px;
   border: 1px solid var(--line-strong);
   border-radius: 2px;
-  color: #cfcfcf;
+  color: #DCCFBD;
   white-space: nowrap;
 }
 
