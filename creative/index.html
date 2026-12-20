@@ -82,6 +82,8 @@
        Wider than the screen because the curve pulls the outer columns in; the edges still bleed off like a lens. */
     .frames__grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
       width: 112%; margin-left: -6%; transform-style: preserve-3d; }
+    .frames__grid figure:last-child { grid-column: span 2; aspect-ratio: auto; position: relative; }
+    .frames__grid figure:last-child img { position: absolute; inset: 0; } /* row height comes from its neighbour */
     .frames__grid figure { aspect-ratio: 16 / 10.5; border-radius: 14px; overflow: hidden; background: #1a1816; backface-visibility: hidden; }
     /* Lens vignette over the window while the grid is on screen.
        ponytail: no blur at the edges; a backdrop blur, or a filter on tiles that move every frame, roughly halves scroll FPS */
@@ -123,18 +125,19 @@
       background: var(--label); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: scale .25s, opacity .25s; }
     .rail__btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .rail__btn:hover { scale: 1.1; }
-    .rail__btn:disabled { opacity: .25; pointer-events: none; }
     .rail__btn--prev { left: calc(50% - var(--cw) / 2); }
     .rail__btn--next { left: calc(50% + var(--cw) / 2); }
+    .rail--photo { --cw: min(460px, calc((100vh - 270px) * 4 / 5)); }
+    .rail--photo .reel { aspect-ratio: 4 / 5; }
+    .rail--photo .reel::after { background: linear-gradient(180deg, rgba(0,0,0,.4), transparent 22%); }
     .reel { position: relative; display: block; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 10px; background: #111; -webkit-user-drag: none; }
-    /* Cursor: a cream dot that sits on the pointer, and a soft amber glow that trails it */
-    .cursor-dot, .cursor-glow { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; border-radius: 50%; opacity: 0; transition: opacity .3s; }
-    .cursor-glow { width: 220px; height: 220px; margin: -110px 0 0 -110px; background: radial-gradient(circle, rgba(245,166,35,.2), rgba(245,166,35,.07) 40%, transparent 68%); }
-    .cursor-dot i { display: block; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--white);
-      box-shadow: 0 0 16px 3px rgba(244,241,234,.4); transition: scale .3s cubic-bezier(.2,.7,.2,1), background .3s, box-shadow .3s; }
-    .cursor-dot.is-link i { scale: 2.6; background: rgba(244,241,234,.85); }
-    .cursor-dot[data-theme="light"] i { background: var(--ink); box-shadow: 0 0 16px 3px rgba(11,10,9,.25); }
-    .cursor-dot.is-on, .cursor-glow.is-on { opacity: 1; }
+    /* Cursor: a cream dot that trails the pointer and stretches along its path while it catches up */
+    .cursor-dot { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity .3s; will-change: transform; }
+    .cursor-dot i { display: block; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--white);
+      transition: scale .35s cubic-bezier(.2,.7,.2,1), background .3s; }
+    .cursor-dot.is-link i { scale: 3; background: rgba(244,241,234,.9); }
+    .cursor-dot[data-theme="light"] i { background: var(--ink); }
+    .cursor-dot.is-on { opacity: 1; }
     html.has-cursor, html.has-cursor * { cursor: none !important; }
     .reel img { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
     .reel:hover img { transform: scale(1.04); }
@@ -190,8 +193,10 @@
       /* Phones: two columns of bigger tiles, not the desktop grid shrunk */
       .frames__grid { grid-template-columns: repeat(2, 1fr); gap: 6px; width: 108%; margin-left: -4%; }
       .frames__grid figure { border-radius: 8px; }
+      .frames__grid figure:last-child { aspect-ratio: 32 / 10.5; } /* alone on its row with 2 columns */
       .panel__inner { width: 92vw; } .panel__side { display: none; }
       .rail { --cw: min(62vw, calc((100vh - 240px) * 9 / 16)); } .rail__track { gap: 12px; } .rail__btn { width: 40px; }
+      .rail--photo { --cw: min(78vw, calc((100vh - 240px) * 4 / 5)); }
       .reel { border-radius: 8px; } .reel__n { display: none; }
       .reel__meta { left: 8px; right: 8px; bottom: 8px; gap: 4px; } .reel__meta b { font-size: 13px; }
       .about__grid { grid-template-columns: 1fr; } .about__specs { grid-template-columns: 1fr; }
@@ -207,7 +212,6 @@
     <div class="loader__name"></div>
   </div>
 
-  <div class="cursor-glow" aria-hidden="true"></div>
   <div class="cursor-dot" aria-hidden="true"><i></i></div>
 
   <header class="nav" data-theme="light">
@@ -298,11 +302,13 @@
   // To add one: convert it to WebP (long side 1400px), drop it in, and add a line here.
   const FRAMES = [
     ['f01'], ['f02', '50% 38%'], ['f03'],
-    ['f04', '85% 50%'], ['f05', '50% 52%'], ['f06'],
-    ['f07', '50% 58%'], ['f08'], ['f09', '50% 40%'],
-    ['f10'], ['f11', '50% 46%'], ['f12'],
-    ['f13', '50% 45%'], ['f14'], ['f15', '50% 42%'],
-    ['f16'], ['f17', '50% 46%'], ['f18'],
+    ['f19', '50% 30%'], ['f04', '85% 50%'], ['f05', '50% 52%'],
+    ['f06'], ['f07', '50% 58%'], ['f20', '50% 52%'],
+    ['f08'], ['f09', '50% 40%'], ['f10'],
+    ['f21', '50% 38%'], ['f11', '50% 46%'], ['f12'],
+    ['f13', '50% 45%'], ['f22', '50% 40%'], ['f14'],
+    ['f15', '50% 42%'], ['f16'], ['f17', '50% 46%'],
+    ['f18'], ['f23', '50% 42%'], // 23 photos: the last one spans two cells so the bottom row stays full (3 or 2 columns)
   ].map(([f, pos = '50% 50%']) => ({ src: `../assets/creative/${f}.webp`, pos }));
   const yt = id => ({ site: 'YouTube', href: `https://youtube.com/shorts/${id}`, img: `https://i.ytimg.com/vi/${id}/oar2.jpg` });
   const ig = id => ({ site: 'Instagram', href: `https://www.instagram.com/reel/${id}/`, img: `../assets/creative/ig-${id}.webp` });
@@ -320,7 +326,7 @@
       { ...yt('PhthXlNlfUE'), title: 'Pongal at VIT, Vellore', views: '2.2K' },
       { ...yt('FRUKtnu1yGA'), title: 'Peace', views: '2K' },
       { ...yt('3mU5PrY3ubE'), title: 'Gotta put ’em under dirt', views: '1.9K', fill: 3.71 } ] },
-    { id: 'photography', nav: 'Photos', label: 'PHOTOGRAPHY', tag: '[ Shot on Nikon D3400 ]', kicker: 'Stills', title: 'PHOTOGRAPHY', color: '#F4F1EA', side: ['Travel', 'street', '18'], img: '../assets/creative/f08.webp', href: '#frames' },
+    { id: 'photography', nav: 'Photos', label: 'PHOTOGRAPHY', tag: '[ Shot on Nikon D3400 ]', kicker: 'Stills', title: 'PHOTOGRAPHY', color: '#F4F1EA', reels: FRAMES.map(p => ({ img: p.src, href: p.src, pos: p.pos })) },
     // Most-viewed reels on instagram.com/nsbforever_7 (of the 12 newest; older ones need a login to list); views as of Dec 2026.
     // Covers are saved locally: Instagram's own image links expire after a few days.
     { id: 'cinematic', nav: 'Cinematic', label: 'CINEMATIC', tag: '[ Instagram · most viewed ]', reels: [
@@ -355,15 +361,18 @@
   $('.work').innerHTML = WORK.map(w => `
     <article class="panel" id="${w.id}"><div class="panel__inner">
       <div class="panel__head"><h2 class="panel__label">${w.label}</h2><span class="panel__tag mono">${w.tag}</span></div>
-      ${w.reels ? `<div class="rail">
+      ${w.reels ? `<div class="rail${w.reels[0].title ? '' : ' rail--photo'}">
         <button class="rail__btn rail__btn--prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-        <div class="rail__track" tabindex="0" aria-label="${w.label}: swipe or use the arrow keys">${w.reels.map((r, i) => `
-          <div class="rail__slot"><a class="reel" href="${r.href}" target="_blank" rel="noopener" draggable="false" aria-label="Watch ${r.title} on ${r.site}">
-            <img src="${r.img}" alt="" loading="lazy" draggable="false"${r.fill ? ` style="scale:${r.fill}"` : ''}>
-            <span class="reel__n mono">${String(i + 1).padStart(2, '0')}</span>
+        <div class="rail__track" tabindex="0" aria-label="${w.label}: swipe or use the arrow keys">${[...w.reels, ...w.reels, ...w.reels].map((r, i) => {
+          // Three copies so the rail can loop; only the middle copy is reachable by keyboard and screen readers
+          const clone = i < w.reels.length || i >= 2 * w.reels.length;
+          return `
+          <div class="rail__slot"${clone ? ' aria-hidden="true"' : ''}><a class="reel" href="${r.href}" target="_blank" rel="noopener" draggable="false"${clone ? ' tabindex="-1"' : ''} aria-label="${r.title ? `Watch ${r.title} on ${r.site}` : `Photo ${i % w.reels.length + 1}, full size`}">
+            <img src="${r.img}" alt="" loading="lazy" draggable="false"${r.fill ? ` style="scale:${r.fill}"` : r.pos ? ` style="object-position:${r.pos}"` : ''}>
+            <span class="reel__n mono">${String(i % w.reels.length + 1).padStart(2, '0')}</span>${r.title ? `
             <span class="reel__meta"><b>${r.title}</b><span class="mono">${r.views} views</span></span>
-            <span class="play" aria-hidden="true"></span>
-          </a></div>`).join('')}</div>
+            <span class="play" aria-hidden="true"></span>` : ''}
+          </a></div>`; }).join('')}</div>
         <button class="rail__btn rail__btn--next" type="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>` : `
       <a class="panel__card" href="${w.href}" ${w.href.startsWith('#') ? '' : 'target="_blank" rel="noopener"'} aria-label="${w.watch ? `Watch ${w.watch} on YouTube` : `Open ${w.label}`}">
@@ -395,21 +404,29 @@
     onToggle: e => e.isActive && ($('.nav').dataset.theme = s.dataset.nav) }));
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href')); }));
 
-  // Reel rails: arrows, arrow keys, mouse drag (touch and trackpads swipe natively); side cards tilt by distance from centre
+  // Reel rails: arrows, arrow keys, mouse drag (touch and trackpads swipe natively); side cards tilt by distance from centre.
+  // Endless: the cards are rendered three times; once scrolling settles in the first or last copy, jump (unseen) to the
+  // same card in the middle copy. Card k is centred exactly when scrollLeft = k × step, so the jump is one set width.
   document.querySelectorAll('.rail').forEach(rail => {
     const track = $('.rail__track', rail), cards = [...track.children], [prev, next] = rail.querySelectorAll('.rail__btn');
-    const step = () => cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
+    const n = cards.length / 3;
+    const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
     const centreOn = c => track.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
-    let raf = 0;
+    let raf = 0, idle = 0;
     const paint = () => {
       raf = 0;
       const mid = track.scrollLeft + track.clientWidth / 2, s = step();
       cards.forEach(c => c.style.setProperty('--d', Math.max(-1, Math.min(1, (c.offsetLeft + c.offsetWidth / 2 - mid) / s)).toFixed(3)));
-      prev.disabled = track.scrollLeft < 4;
-      next.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4;
     };
-    track.addEventListener('scroll', () => { raf ||= requestAnimationFrame(paint); }, { passive: true });
-    addEventListener('resize', paint);
+    const wrap = () => {
+      if (x0 !== null) return; // mid-drag: wait for release
+      const i = Math.round(track.scrollLeft / step());
+      if (i < n || i >= 2 * n) track.scrollLeft += (i < n ? n : -n) * step();
+    };
+    track.addEventListener('scroll', () => { raf ||= requestAnimationFrame(paint); clearTimeout(idle); idle = setTimeout(wrap, 150); }, { passive: true });
+    const recentre = () => { track.scrollLeft = (n + (Math.round(track.scrollLeft / step()) % n + n) % n) * step(); paint(); };
+    addEventListener('resize', recentre);
+    track.scrollLeft = n * step(); // start on the first card of the middle copy
     paint();
     const go = dir => track.scrollBy({ left: dir * step(), behavior: reduced ? 'auto' : 'smooth' });
     prev.addEventListener('click', () => go(-1));
@@ -441,24 +458,26 @@
     });
   });
 
-  // Cursor dot + trailing glow, mouse and pen only; dot turns dark over the yellow sections and grows over anything clickable
+  // Cursor dot, mouse and pen only: it trails the pointer (eased, same feel at any refresh rate) and stretches along
+  // the direction it is being pulled, like something dragged on a string. Dark over the yellow sections, grows over links.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const dot = $('.cursor-dot'), glow = $('.cursor-glow');
-    let x = 0, y = 0, gx = 0, gy = 0;
+    const dot = $('.cursor-dot');
+    let x = 0, y = 0, dx = 0, dy = 0;
     document.documentElement.classList.add('has-cursor');
     addEventListener('pointermove', e => {
       if (e.pointerType === 'touch') return;
-      if (!dot.classList.contains('is-on')) { gx = e.clientX; gy = e.clientY; }
+      if (!dot.classList.contains('is-on')) { dx = e.clientX; dy = e.clientY; }
       x = e.clientX; y = e.clientY;
-      dot.classList.add('is-on'); glow.classList.add('is-on');
+      dot.classList.add('is-on');
       dot.classList.toggle('is-link', !!e.target.closest('a, button, .rail__track'));
       dot.dataset.theme = e.target.closest('[data-nav]')?.dataset.nav || 'dark';
     }, { passive: true });
-    document.documentElement.addEventListener('mouseleave', () => { dot.classList.remove('is-on'); glow.classList.remove('is-on'); });
-    gsap.ticker.add(() => {
-      gx += (x - gx) * (reduced ? 1 : .14); gy += (y - gy) * (reduced ? 1 : .14);
-      dot.style.transform = `translate3d(${x}px,${y}px,0)`;
-      glow.style.transform = `translate3d(${gx}px,${gy}px,0)`;
+    document.documentElement.addEventListener('mouseleave', () => dot.classList.remove('is-on'));
+    gsap.ticker.add((t, ms) => {
+      const k = reduced ? 1 : 1 - Math.pow(1 - .15, Math.min(ms, 100) / 16.7); // 15% of the gap per 60 Hz frame
+      dx += (x - dx) * k; dy += (y - dy) * k;
+      const gap = Math.hypot(x - dx, y - dy), s = Math.min(gap / 160, .5); // stretch grows with how far behind it is
+      dot.style.transform = `translate3d(${dx}px,${dy}px,0) rotate(${Math.atan2(y - dy, x - dx)}rad) scale(${1 + s},${1 - s * .45})`;
     });
   }
 
