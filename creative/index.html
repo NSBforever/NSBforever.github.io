@@ -166,6 +166,9 @@
     .about__quote { font: italic 400 clamp(20px, 1.7vw, 32px)/1.25 var(--serif); margin: 22px 0 16px; }
     .about__bio { max-width: 62ch; font-size: clamp(13px, .95vw, 17px); opacity: .85; }
     .about__bio strong { font-weight: 600; }
+    /* Scroll fill: words ahead of the reader are a faint smudge and sharpen into ink as the section scrolls past */
+    .fill-w { opacity: .14; filter: blur(3px); transition: opacity .45s, filter .45s; }
+    .fill-w.is-on { opacity: 1; filter: none; }
     .about__specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; margin: 34px 0 22px; padding-top: 18px; border-top: 1px solid rgba(11,10,9,.25); }
     .about__specs dt { opacity: .6; margin-bottom: 6px; }
     .about__specs dd { font-size: clamp(12px, .85vw, 15px); font-weight: 500; }
@@ -540,6 +543,22 @@
       .to(p, { scale: .9, opacity: 0, filter: 'blur(12px)', ease: 'power1.in' }));
 
     gsap.from('.about__grid > *', { y: 60, opacity: 0, duration: 1, stagger: .15, ease: 'power3.out', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
+    // About: the quote and bio write themselves word by word with the scroll; scrolling back un-writes them
+    const words = [];
+    document.querySelectorAll('.about__quote, .about__bio').forEach(p => {
+      const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = [];
+      while (walk.nextNode()) nodes.push(walk.currentNode);
+      nodes.forEach(n => n.replaceWith(...n.textContent.split(/(\s+)/).filter(Boolean).map(t => {
+        if (/^\s+$/.test(t)) return t;
+        const w = document.createElement('span'); w.className = 'fill-w'; w.textContent = t; words.push(w); return w;
+      })));
+    });
+    let written = -1;
+    const write = st => {
+      const n = Math.round(st.progress * words.length);
+      if (n !== written) { words.forEach((w, i) => w.classList.toggle('is-on', i < n)); written = n; }
+    };
+    ScrollTrigger.create({ trigger: '.about__quote', start: 'top 85%', endTrigger: '.about__bio', end: 'bottom 50%', onUpdate: write, onRefresh: write });
     gsap.from('.contact h2', { yPercent: 40, opacity: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: '.contact', start: 'top 60%' } });
   }
   </script>
