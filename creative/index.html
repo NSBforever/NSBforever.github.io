@@ -326,12 +326,12 @@
   const yt = id => ({ site: 'YouTube', yt: id, href: `https://youtube.com/shorts/${id}`, img: `https://i.ytimg.com/vi/${id}/oar2.jpg` });
   const ig = id => ({ site: 'Instagram', href: `https://www.instagram.com/reel/${id}/`, img: `../assets/creative/ig-${id}.webp` });
   const WORK = [
-    { id: 'showreel', nav: 'Showreel', label: 'SHOWREEL', tag: '[ Selected works ]', kicker: 'College life · VIT Vellore', title: 'SHOWREEL', color: '#E3262E', side: ['Edits', '2023 —', '26'],
+    { id: 'showreel', nav: 'Showreel', label: 'SHOWREEL', kicker: 'College life · VIT Vellore', title: 'SHOWREEL', color: '#E3262E', side: ['Edits', '2023 —', '26'],
       img: 'https://i.ytimg.com/vi/9gFX4q-UfCE/maxresdefault.jpg', href: 'https://youtu.be/9gFX4q-UfCE', watch: '4th Year College Life of a VIT Vellore Student' },
     // YouTube Shorts (youtube.com/@nsbforever) play inside the card. View counts as of Dec 2026.
     // fill: the clip is letterboxed inside its 9:16 frame, so zoom past the black bars (frame height ÷ picture height)
     // poster: a designed cover that already carries its title, so nothing is printed over it
-    { id: 'shorts', nav: 'Short form', label: 'SHORT FORM', tag: '[ Aman Gupta at VIT + most viewed ]', reels: [
+    { id: 'shorts', nav: 'Short form', label: 'SHORT FORM', reels: [
       { ...yt('AJzA4-8L78k'), title: 'Aman Gupta: I just executed it better', img: '../assets/creative/yt-aman-1.webp', poster: true },
       { ...yt('IZzyTZpJdYQ'), title: 'Aman Gupta: don’t believe in the idea', img: '../assets/creative/yt-aman-2.webp', poster: true },
       { ...yt('CqBp3l2g870'), title: 'Aman Gupta: try to fail', img: '../assets/creative/yt-aman-3.webp', poster: true },
@@ -356,7 +356,7 @@
       { ...yt('lbBa3juZAUU'), title: 'Khaleja · re-release', views: '2.3K' },
       { ...ig('DUk2gDDkR0U'), title: 'Master of none', views: '3.2K' } ],
       more: 'https://drive.google.com/drive/folders/1ecypTtTv7FJc_BRRamRwKu7IBvg81ZE3?usp=drive_link' },
-    { id: 'photography', nav: 'Photos', label: 'PHOTOGRAPHY', tag: '[ Shot on Nikon D3400 ]', reels: FRAMES.map(p => ({ img: p.src, href: p.src, ratio: p.ratio })) },
+    { id: 'photography', nav: 'Photos', label: 'PHOTOGRAPHY', reels: FRAMES.map(p => ({ img: p.src, href: p.src, ratio: p.ratio })) },
   ];
   const NAME = 'N.SAIBABA', SLOT = 5; // loader: which letter cycles through frames
 
@@ -369,7 +369,7 @@
     .map(p => `<figure><img src="${p.src}" style="object-position:${p.pos}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>`;
   $('.work').innerHTML = WORK.map(w => `
     <article class="panel${w.reels ? ' panel--rail' : ''}" id="${w.id}"><div class="panel__inner">
-      <div class="panel__head"><h2 class="panel__label">${w.label}</h2><span class="panel__tag mono">${w.tag}</span></div>
+      <div class="panel__head"><h2 class="panel__label">${w.label}</h2>${w.tag ? `<span class="panel__tag mono">${w.tag}</span>` : ''}</div>
       ${w.reels ? `<div class="rail${w.reels[0].title ? '' : ' rail--photo'}">
         <button class="rail__btn rail__btn--prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
         <div class="rail__track" tabindex="0" aria-label="${w.label}: swipe or use the arrow keys">${[...w.reels, ...w.reels, ...w.reels].map((r, i) => {
