@@ -52,10 +52,8 @@
     .hero__card { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 0;
       background: radial-gradient(120% 90% at 50% 45%, #FFD60A 0%, var(--yellow) 45%, #EFA300 100%); }
     .hero__word { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; overflow: hidden;
-      font: 400 24.6vw/1 var(--display); letter-spacing: -.012em; color: var(--ink); transform: scaleY(1.32); }
-    /* Fisheye bulge: letters are biggest in the middle and shrink/turn away toward both ends (values set per letter in JS).
-       The individual scale property means they stack with GSAP's intro transform. */
-    .hero__word span { display: inline-block; scale: var(--sx, 1) var(--sy, 1); margin-inline: var(--mx, 0); }
+      font: 400 24.6vw/1 var(--display); letter-spacing: -.012em; color: var(--ink); transform: scaleY(1.5); }
+    .hero__word span { display: inline-block; }
     /* Figure box = the cut-out's shape; icon positions are % of it, so they stay tucked behind head and shoulders at any size */
     .hero__fig { position: absolute; left: 50%; bottom: 0; height: 86vh; aspect-ratio: 663 / 962; translate: -50% 0; }
     /* Black-and-white figure: the yellow, the app icons and the phone are the only colour (colour-pop on mono) */
@@ -98,6 +96,10 @@
     .panel__head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 10px; }
     .panel__label { font: 400 clamp(22px, 2.3vw, 44px)/1 var(--display); color: var(--label); letter-spacing: .01em; }
     .panel__tag { color: var(--label); }
+    /* Carousel sections: one big centred title over a full-bleed rail */
+    .panel--rail { padding-block: 76px 40px; }
+    .panel--rail .panel__head { flex-direction: column; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .panel--rail .panel__label { font-size: clamp(36px, min(9.5vh, 15vw), 112px); }
     .panel__card { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #111; }
     .panel__card img { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
     .panel__card:hover img { transform: scale(1.04); }
@@ -111,26 +113,31 @@
     .play::before { content: ""; margin-left: 12%; border-left: 13px solid var(--ink); border-block: 8px solid transparent; }
     .panel__card:hover .play { scale: 1.12; }
     /* Reel rail: full-bleed sideways carousel. Native scroll-snap does the swiping; JS only sets --d (-1 left … 1 right of centre)
-       per card, so side cards shrink, dim and turn away while the centred one faces you. */
-    .rail { --cw: min(320px, calc((100vh - 270px) * 9 / 16)); position: relative; width: 100vw; margin-left: calc(50% - 50vw); }
-    .rail__track { position: relative; display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+       per card, so side cards dim and turn away while the centred one faces you. */
+    .rail { --cw: min(430px, calc((100vh - 250px) * 9 / 16)); position: relative; width: 100vw; margin-left: calc(50% - 50vw); }
+    .rail__track { position: relative; display: flex; gap: 30px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
       padding: 12px calc(50vw - var(--cw) / 2); scrollbar-width: none; cursor: grab; }
     .rail__track::-webkit-scrollbar { display: none; }
     .rail__track.is-drag { scroll-snap-type: none; cursor: grabbing; }
     /* The slot snaps; the card inside tilts. (Snapping on the tilted card itself lands off-centre: snap reads the transformed box.) */
-    .rail__slot { flex: 0 0 var(--cw); scroll-snap-align: center; --a: max(var(--d, 0), calc(var(--d, 0) * -1)); }
+    .rail__slot { position: relative; flex: 0 0 var(--cw); scroll-snap-align: center; --a: max(var(--d, 0), calc(var(--d, 0) * -1)); }
     .rail__slot .reel {
-      transform: perspective(1400px) translateX(calc(var(--d, 0) * -9%)) rotateY(calc(var(--d, 0) * 18deg)) scale(calc(1 - var(--a) * .16)); opacity: calc(1 - var(--a) * .5); }
+      transform: perspective(2600px) translateX(calc(var(--d, 0) * -9%)) rotateY(calc(var(--d, 0) * 27deg)) scale(calc(1 - var(--a) * .08)); opacity: calc(1 - var(--a) * .5); }
+    .rail__slot iframe { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; border: 0; border-radius: 18px; background: #000; }
     .rail__btn { position: absolute; z-index: 3; top: 50%; translate: -50% -50%; width: 52px; aspect-ratio: 1; border: 0; border-radius: 50%;
       background: var(--label); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: scale .25s, opacity .25s; }
     .rail__btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .rail__btn:hover { scale: 1.1; }
     .rail__btn--prev { left: calc(50% - var(--cw) / 2); }
     .rail__btn--next { left: calc(50% + var(--cw) / 2); }
-    .rail--photo { --cw: min(460px, calc((100vh - 270px) * 4 / 5)); }
-    .rail--photo .reel { aspect-ratio: 4 / 5; }
-    .rail--photo .reel::after { background: linear-gradient(180deg, rgba(0,0,0,.4), transparent 22%); }
-    .reel { position: relative; display: block; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 10px; background: #111; -webkit-user-drag: none; }
+    /* Photo strip: every photo the same height in its own shape: no crop, tilt or resize while it moves */
+    .rail--photo { --ph: min(660px, calc(100vh - 260px)); }
+    .rail--photo .rail__track { gap: 16px; padding-inline: 0; }
+    .rail--photo .rail__slot { flex-basis: auto; }
+    .rail--photo .reel { height: var(--ph); aspect-ratio: var(--ar); transform: none; opacity: 1; border-radius: 10px; }
+    .rail--photo .reel::after { content: none; }
+    .rail--photo .rail__btn--prev { left: 46px; } .rail--photo .rail__btn--next { left: calc(100% - 46px); }
+    .reel { position: relative; display: block; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 18px; background: #111; -webkit-user-drag: none; }
     /* Cursor: a cream dot that trails the pointer and stretches along its path while it catches up */
     .cursor-dot { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity .3s; will-change: transform; }
     .cursor-dot i { display: block; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--white);
@@ -142,6 +149,7 @@
     .reel img { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
     .reel:hover img { transform: scale(1.04); }
     .reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.8), transparent 42%), linear-gradient(180deg, rgba(0,0,0,.45), transparent 22%); }
+    .reel--poster::after { content: none; } /* designed covers carry their own title */
     .reel .play { top: 50%; }
     .reel:hover .play { scale: 1.12; }
     .reel__n { position: absolute; z-index: 1; left: 14px; top: 14px; color: #fff; }
@@ -199,8 +207,9 @@
       .frames__grid figure:last-child { aspect-ratio: 32 / 10.5; } /* alone on its row with 2 columns */
       .panel__inner { width: 92vw; } .panel__side { display: none; }
       .rail { --cw: min(62vw, calc((100vh - 240px) * 9 / 16)); } .rail__track { gap: 12px; } .rail__btn { width: 40px; }
-      .rail--photo { --cw: min(78vw, calc((100vh - 240px) * 4 / 5)); }
-      .reel { border-radius: 8px; } .reel__n { display: none; }
+      .rail--photo { --ph: 52vw; } .rail--photo .rail__track { gap: 8px; }
+      .rail--photo .rail__btn--prev { left: 30px; } .rail--photo .rail__btn--next { left: calc(100% - 30px); }
+      .reel, .rail__slot iframe { border-radius: 12px; } .reel__n { display: none; }
       .reel__meta { left: 8px; right: 8px; bottom: 8px; gap: 4px; } .reel__meta b { font-size: 13px; }
       .about__grid { grid-template-columns: 1fr; } .about__specs { grid-template-columns: 1fr; }
       .contact__cards { grid-template-columns: 1fr 1fr; }
@@ -300,69 +309,66 @@
   <script src="curve.js"></script>
   <script>
   /* ===== CONTENT — edit here ===== */
-  // Frames grid: your photos in assets/creative/, 3 per row, in this order. [file, focus]
+  // Frames grid: your photos in assets/creative/, 3 per row, in this order. [file, width / height, focus]
   // Every tile is the same size and the photo zooms to fill it; focus = which part stays in view ('x% y%').
+  // The Photography strip shows the same photos uncropped, which is what width / height is for.
   // To add one: convert it to WebP (long side 1400px), drop it in, and add a line here.
   const FRAMES = [
-    ['f01'], ['f02', '50% 38%'], ['f03'],
-    ['f19', '50% 30%'], ['f04', '85% 50%'], ['f05', '50% 52%'],
-    ['f06'], ['f07', '50% 58%'], ['f20', '50% 52%'],
-    ['f08'], ['f09', '50% 40%'], ['f10'],
-    ['f21', '50% 38%'], ['f11', '50% 46%'], ['f12'],
-    ['f13', '50% 45%'], ['f22', '50% 40%'], ['f14'],
-    ['f15', '50% 42%'], ['f16'], ['f17', '50% 46%'],
-    ['f18'], ['f23', '50% 42%'], // 23 photos: the last one spans two cells so the bottom row stays full (3 or 2 columns)
-  ].map(([f, pos = '50% 50%']) => ({ src: `../assets/creative/${f}.webp`, pos }));
-  const yt = id => ({ site: 'YouTube', href: `https://youtube.com/shorts/${id}`, img: `https://i.ytimg.com/vi/${id}/oar2.jpg` });
+    ['f01', 1400 / 788], ['f02', 788 / 1400, '50% 38%'], ['f03', 1400 / 788],
+    ['f19', 1050 / 1400, '50% 30%'], ['f04', 1400 / 600, '85% 50%'], ['f05', 1030 / 1400, '50% 52%'],
+    ['f06', 1400 / 788], ['f07', 788 / 1400, '50% 58%'], ['f20', 1050 / 1400, '50% 52%'],
+    ['f08', 1400 / 788], ['f09', 788 / 1400, '50% 40%'], ['f10', 983 / 610],
+    ['f21', 1280 / 960, '50% 38%'], ['f11', 1080 / 1350, '50% 46%'], ['f12', 1400 / 1050],
+    ['f13', 788 / 1400, '50% 45%'], ['f22', 960 / 1280, '50% 40%'], ['f14', 1400 / 788],
+    ['f15', 788 / 1400, '50% 42%'], ['f16', 1400 / 934], ['f17', 788 / 1400, '50% 46%'],
+    ['f18', 1400 / 788], ['f23', 1280 / 960, '50% 42%'], // 23 photos: the last one spans two cells so the bottom row stays full (3 or 2 columns)
+  ].map(([f, ratio, pos = '50% 50%']) => ({ src: `../assets/creative/${f}.webp`, ratio, pos }));
+  const yt = id => ({ site: 'YouTube', yt: id, href: `https://youtube.com/shorts/${id}`, img: `https://i.ytimg.com/vi/${id}/oar2.jpg` });
   const ig = id => ({ site: 'Instagram', href: `https://www.instagram.com/reel/${id}/`, img: `../assets/creative/ig-${id}.webp` });
   const WORK = [
     { id: 'showreel', nav: 'Showreel', label: 'SHOWREEL', tag: '[ Selected works ]', kicker: 'College life · VIT Vellore', title: 'SHOWREEL', color: '#E3262E', side: ['Edits', '2023 —', '26'],
       img: 'https://i.ytimg.com/vi/9gFX4q-UfCE/maxresdefault.jpg', href: 'https://youtu.be/9gFX4q-UfCE', watch: '4th Year College Life of a VIT Vellore Student' },
-    // Most-viewed Shorts on youtube.com/@nsbforever (Popular tab); view counts as of Dec 2026
+    // YouTube Shorts (youtube.com/@nsbforever) play inside the card. View counts as of Dec 2026.
     // fill: the clip is letterboxed inside its 9:16 frame, so zoom past the black bars (frame height ÷ picture height)
-    { id: 'reels', nav: 'Reels', label: 'REELS', tag: '[ YouTube · most viewed ]', reels: [
+    // poster: a designed cover that already carries its title, so nothing is printed over it
+    { id: 'shorts', nav: 'Short form', label: 'SHORT FORM', tag: '[ Aman Gupta at VIT + most viewed ]', reels: [
+      { ...yt('AJzA4-8L78k'), title: 'Aman Gupta: I just executed it better', img: '../assets/creative/yt-aman-1.webp', poster: true },
+      { ...yt('IZzyTZpJdYQ'), title: 'Aman Gupta: don’t believe in the idea', img: '../assets/creative/yt-aman-2.webp', poster: true },
+      { ...yt('CqBp3l2g870'), title: 'Aman Gupta: try to fail', img: '../assets/creative/yt-aman-3.webp', poster: true },
       { ...yt('gufywE8HBx4'), title: 'Pavaneswara · Power Star birthday edit', views: '6.2K' },
-      { ...yt('ACoQzX_OZ7w'), title: 'Jailer 3 · Diwali Edition', views: '5.6K', fill: 3.16 },
+      { ...yt('ACoQzX_OZ7w'), title: 'Jailer 3 · Diwali Edition', views: '5.9K', fill: 3.16 },
+      { ...yt('lFS6Z1X8uUs'), title: 'Tirumala at 4 AM', views: '3.6K', fill: 3.6 },
       { ...yt('hIu54INcjW0'), title: 'Expo 2.0 · Riviera 2024, VIT', views: '3.3K' },
-      { ...yt('lFS6Z1X8uUs'), title: 'Tirumala at 4 AM', views: '3.2K', fill: 3.6 },
-      { ...yt('lbBa3juZAUU'), title: 'Khaleja · re-release', views: '2.3K' },
-      { ...yt('PhthXlNlfUE'), title: 'Pongal at VIT, Vellore', views: '2.2K' },
-      { ...yt('FRUKtnu1yGA'), title: 'Peace', views: '2K' },
       { ...yt('3mU5PrY3ubE'), title: 'Gotta put ’em under dirt', views: '1.9K', fill: 3.71 } ] },
-    { id: 'photography', nav: 'Photos', label: 'PHOTOGRAPHY', tag: '[ Shot on Nikon D3400 ]', kicker: 'Stills', title: 'PHOTOGRAPHY', color: '#F4F1EA', reels: FRAMES.map(p => ({ img: p.src, href: p.src, pos: p.pos })) },
-    // Most-viewed reels on instagram.com/nsbforever_7 (of the 12 newest; older ones need a login to list); views as of Dec 2026.
-    // Covers are saved locally: Instagram's own image links expire after a few days.
-    { id: 'cinematic', nav: 'Cinematic', label: 'CINEMATIC', tag: '[ Instagram · most viewed ]', reels: [
+    // Instagram reels (instagram.com/nsbforever_7) mixed with more YouTube Shorts. Instagram covers are saved locally:
+    // its own image links expire after a few days. Those cards open Instagram.
+    { id: 'reels', nav: 'Reels', label: 'REELS + SHORTS', tag: '[ Instagram + YouTube ]', reels: [
       { ...ig('DD8zEkjzJZs'), title: 'Tirumala', views: '1M' },
       { ...ig('DgPqr-xTaRG'), title: '7 down, 1 more to go', views: '333K' },
+      { ...yt('PhthXlNlfUE'), title: 'Pongal at VIT, Vellore', views: '2.2K' },
       { ...ig('DguoYHxz1L1'), title: 'VIT Vellore static shots', views: '12.3K' },
       { ...ig('DfZoJSfzTgi'), title: 'Following the trend', views: '7.6K' },
+      { ...yt('IdAb9_EwDYc'), title: '2026 was a hell of a year', views: '1.2K', fill: 3.16 },
       { ...ig('DgzyjGmR9xR'), title: 'Wanted for crimes against common sense', views: '7.5K' },
       { ...ig('DhFwUb9xGUo'), title: 'Tirumala · heaven on earth', views: '5K' },
-      { ...ig('DUk2gDDkR0U'), title: 'Master of none', views: '3.2K' },
-      { ...ig('DgfKXTlxOhd'), title: 'Cooked?', views: '3.1K' } ],
+      { ...yt('FRUKtnu1yGA'), title: 'Peace', views: '2K' },
+      { ...ig('DgfKXTlxOhd'), title: 'Cooked?', views: '3.1K' },
+      { ...yt('lbBa3juZAUU'), title: 'Khaleja · re-release', views: '2.3K' },
+      { ...ig('DUk2gDDkR0U'), title: 'Master of none', views: '3.2K' } ],
       more: 'https://drive.google.com/drive/folders/1ecypTtTv7FJc_BRRamRwKu7IBvg81ZE3?usp=drive_link' },
+    { id: 'photography', nav: 'Photos', label: 'PHOTOGRAPHY', tag: '[ Shot on Nikon D3400 ]', reels: FRAMES.map(p => ({ img: p.src, href: p.src, ratio: p.ratio })) },
   ];
   const NAME = 'N.SAIBABA', SLOT = 5; // loader: which letter cycles through frames
 
   /* ===== RENDER ===== */
   const $ = (s, r = document) => r.querySelector(s);
-  // Barrel curve: t runs -1 (first letter) → 0 (middle) → 1 (last letter)
-  $('.hero__word').innerHTML = [...'PORTFOLIO'].map((c, i, a) => {
-    const t = (i - (a.length - 1) / 2) / ((a.length - 1) / 2), k = t * t;
-    return `<span aria-hidden="true" style="--sx:${(1.06 - .28 * k).toFixed(3)};--sy:${(1.04 - .32 * k).toFixed(3)}">${c}</span>`;
-  }).join('');
-  // Scaling doesn't change layout width, so pull each letter in by the width it lost (in em, so it holds on resize)
-  document.fonts.ready.then(() => $('.hero__word').querySelectorAll('span').forEach(s => {
-    const fs = parseFloat(getComputedStyle(s).fontSize), sx = +s.style.getPropertyValue('--sx');
-    s.style.setProperty('--mx', `${(-(1 - sx) * s.offsetWidth / 2 / fs).toFixed(4)}em`);
-  }));
+  $('.hero__word').innerHTML = [...'PORTFOLIO'].map(c => `<span aria-hidden="true">${c}</span>`).join('');
   $('.nav__links').innerHTML = [['Frames', '#frames'], ...WORK.map(w => [w.nav, '#' + w.id]), ['About', '#about'], ['Contact', '#contact']]
     .map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('');
   $('.frames').innerHTML = `<div class="frames__grid">${FRAMES
     .map(p => `<figure><img src="${p.src}" style="object-position:${p.pos}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>`;
   $('.work').innerHTML = WORK.map(w => `
-    <article class="panel" id="${w.id}"><div class="panel__inner">
+    <article class="panel${w.reels ? ' panel--rail' : ''}" id="${w.id}"><div class="panel__inner">
       <div class="panel__head"><h2 class="panel__label">${w.label}</h2><span class="panel__tag mono">${w.tag}</span></div>
       ${w.reels ? `<div class="rail${w.reels[0].title ? '' : ' rail--photo'}">
         <button class="rail__btn rail__btn--prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
@@ -370,10 +376,10 @@
           // Three copies so the rail can loop; only the middle copy is reachable by keyboard and screen readers
           const clone = i < w.reels.length || i >= 2 * w.reels.length;
           return `
-          <div class="rail__slot"${clone ? ' aria-hidden="true"' : ''}><a class="reel" href="${r.href}" target="_blank" rel="noopener" draggable="false"${clone ? ' tabindex="-1"' : ''} aria-label="${r.title ? `Watch ${r.title} on ${r.site}` : `Photo ${i % w.reels.length + 1}, full size`}">
-            <img src="${r.img}" alt="" loading="lazy" draggable="false"${r.fill ? ` style="scale:${r.fill}"` : r.pos ? ` style="object-position:${r.pos}"` : ''}>
-            <span class="reel__n mono">${String(i % w.reels.length + 1).padStart(2, '0')}</span>${r.title ? `
-            <span class="reel__meta"><b>${r.title}</b><span class="mono">${r.views} views</span></span>
+          <div class="rail__slot"${clone ? ' aria-hidden="true"' : ''}><a class="reel${r.poster ? ' reel--poster' : ''}" href="${r.href}"${r.yt ? ` data-yt="${r.yt}"` : ''}${r.ratio ? ` style="--ar:${r.ratio}"` : ''} target="_blank" rel="noopener" draggable="false"${clone ? ' tabindex="-1"' : ''} aria-label="${r.title ? `Watch ${r.title} on ${r.site}` : `Photo ${i % w.reels.length + 1}, full size`}">
+            <img src="${r.img}" alt="" loading="lazy" draggable="false"${r.fill ? ` style="scale:${r.fill}"` : ''}>${r.views ? `
+            <span class="reel__n mono">${String(i % w.reels.length + 1).padStart(2, '0')}</span>
+            <span class="reel__meta"><b>${r.title}</b><span class="mono">${r.views} views · ${r.site}</span></span>` : ''}${r.title ? `
             <span class="play" aria-hidden="true"></span>` : ''}
           </a></div>`; }).join('')}</div>
         <button class="rail__btn rail__btn--next" type="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -407,35 +413,41 @@
     onToggle: e => e.isActive && ($('.nav').dataset.theme = s.dataset.nav) }));
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href')); }));
 
-  // Reel rails: arrows, arrow keys, mouse drag (touch and trackpads swipe natively); side cards tilt by distance from centre.
-  // Endless: the cards are rendered three times; once scrolling settles in the first or last copy, jump (unseen) to the
-  // same card in the middle copy. Card k is centred exactly when scrollLeft = k × step, so the jump is one set width.
+  // Reel rails: arrows, arrow keys, mouse drag (touch and trackpads swipe natively); side cards turn by distance from centre.
+  // Endless: the cards are rendered three times; once scrolling settles in the first or last copy, jump (unseen) by exactly
+  // one set to the same card in the middle copy. Cards may differ in width (photos), so positions are read per card.
   document.querySelectorAll('.rail').forEach(rail => {
     const track = $('.rail__track', rail), cards = [...track.children], [prev, next] = rail.querySelectorAll('.rail__btn');
-    const n = cards.length / 3;
-    const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
-    const centreOn = c => track.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
-    let raf = 0, idle = 0;
+    const n = cards.length / 3, set = () => cards[n].offsetLeft - cards[0].offsetLeft;
+    const mid = c => c.offsetLeft + c.offsetWidth / 2, view = () => track.scrollLeft + track.clientWidth / 2;
+    const nearest = () => { const v = view(); return cards.reduce((a, c, i) => Math.abs(mid(c) - v) < Math.abs(mid(cards[a]) - v) ? i : a, 0); };
+    const centreOn = (i, behavior = reduced ? 'instant' : 'smooth') => track.scrollTo({ left: mid(cards[i]) - track.clientWidth / 2, behavior });
+    let raf = 0, idle = 0, cur = n, aim = null, player = null, x0 = null, s0 = 0, moved = false;
+    const stop = () => { player?.remove(); player = null; };
     const paint = () => {
-      raf = 0;
-      const mid = track.scrollLeft + track.clientWidth / 2, s = step();
-      cards.forEach(c => c.style.setProperty('--d', Math.max(-1, Math.min(1, (c.offsetLeft + c.offsetWidth / 2 - mid) / s)).toFixed(3)));
+      raf = 0; cur = nearest();
+      const v = view(), s = mid(cards[1]) - mid(cards[0]);
+      cards.forEach(c => c.style.setProperty('--d', Math.max(-1, Math.min(1, (mid(c) - v) / s)).toFixed(3)));
+      if (player && player.parentNode !== cards[cur]) stop(); // moved on to another card
     };
     const wrap = () => {
       if (x0 !== null) return; // mid-drag: wait for release
-      const i = Math.round(track.scrollLeft / step());
-      if (i < n || i >= 2 * n) track.scrollLeft += (i < n ? n : -n) * step();
+      aim = null; cur = nearest();
+      if (cur < n || cur >= 2 * n) { track.scrollLeft += (cur < n ? 1 : -1) * set(); paint(); }
     };
     track.addEventListener('scroll', () => { raf ||= requestAnimationFrame(paint); clearTimeout(idle); idle = setTimeout(wrap, 150); }, { passive: true });
-    const recentre = () => { track.scrollLeft = (n + (Math.round(track.scrollLeft / step()) % n + n) % n) * step(); paint(); };
-    addEventListener('resize', recentre);
-    track.scrollLeft = n * step(); // start on the first card of the middle copy
+    addEventListener('resize', () => { centreOn(cur, 'instant'); paint(); });
+    centreOn(n, 'instant'); // start on the first card of the middle copy
     paint();
-    const go = dir => track.scrollBy({ left: dir * step(), behavior: reduced ? 'auto' : 'smooth' });
+    // Quick repeated clicks add up: each one aims a card further than the last, stepping back a set before running out
+    const go = dir => {
+      aim = (aim ?? cur) + dir;
+      if (aim < 1 || aim > 3 * n - 2) { const k = aim < 1 ? 1 : -1; track.scrollLeft += k * set(); aim += k * n; }
+      centreOn(aim);
+    };
     prev.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));
     track.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); } });
-    let x0 = null, s0 = 0, moved = false;
     track.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { x0 = e.clientX; s0 = track.scrollLeft; moved = false; } });
     track.addEventListener('pointermove', e => {
       if (x0 === null) return;
@@ -448,17 +460,26 @@
       x0 = null;
       if (!moved) return;
       track.classList.remove('is-drag');
-      const mid = track.scrollLeft + track.clientWidth / 2;
-      centreOn(cards.reduce((a, c) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? c : a));
+      centreOn(nearest());
     };
     track.addEventListener('pointerup', release);
     track.addEventListener('pointercancel', release);
-    // A drag never opens a reel; clicking a side card brings it to the centre instead of opening it
+    // A drag never opens anything; a side card comes to the centre; the centred YouTube card plays right in its place
+    // (YouTube refuses to play on a page opened from disk, so there it opens YouTube instead)
     track.addEventListener('click', e => {
-      const c = e.target.closest('.rail__slot');
       if (moved) { e.preventDefault(); moved = false; return; }
-      if (c && Math.abs(parseFloat(c.style.getPropertyValue('--d'))) > .4) { e.preventDefault(); centreOn(c); }
+      const i = cards.indexOf(e.target.closest('.rail__slot'));
+      if (i < 0) return;
+      if (i !== nearest()) { e.preventDefault(); aim = i; centreOn(i); return; }
+      const link = $('.reel', cards[i]), id = link.dataset.yt;
+      if (!id || e.ctrlKey || e.metaKey || e.shiftKey || !location.protocol.startsWith('http')) return;
+      e.preventDefault();
+      clearTimeout(idle); wrap(); stop(); // settle into the middle copy first, so the player is never left behind by the jump
+      player = Object.assign(document.createElement('iframe'), { title: link.getAttribute('aria-label'), allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
+        src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${id}` });
+      cards[cur].append(player);
     });
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) stop(); }).observe(rail); // no sound from a section you scrolled past
   });
 
   // Cursor dot, mouse and pen only: it trails the pointer (eased, same feel at any refresh rate) and stretches along
@@ -476,6 +497,7 @@
       dot.dataset.theme = e.target.closest('[data-nav]')?.dataset.nav || 'dark';
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => dot.classList.remove('is-on'));
+    addEventListener('pointerover', e => { if (e.target.tagName === 'IFRAME') dot.classList.remove('is-on'); }); // the player shows its own cursor
     gsap.ticker.add((t, ms) => {
       const k = reduced ? 1 : 1 - Math.pow(1 - .15, Math.min(ms, 100) / 16.7); // 15% of the gap per 60 Hz frame
       dx += (x - dx) * k; dy += (y - dy) * k;
