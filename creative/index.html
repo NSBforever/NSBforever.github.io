@@ -31,9 +31,10 @@
     /* ---------- 1. Loader: name with one letter cycling through frames ---------- */
     .loader { position: fixed; inset: 0; z-index: 100; background: #050505; display: grid; place-items: center; }
     .loader__name { display: flex; align-items: center; font: 600 clamp(28px, 2.6vw, 52px)/1 var(--sans); letter-spacing: .02em; color: #fff; }
-    .loader__slot { position: relative; width: .72em; height: .78em; margin: 0 .03em; }
-    .loader__slot img { position: absolute; inset: 0; filter: contrast(1.2) saturate(1.3); }
-    .loader__slot .ch { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
+    /* The hidden letter sizes the slot, so it lands exactly where the letter belongs; the photo covers its cap height */
+    .loader__slot { position: relative; }
+    .loader__slot img { position: absolute; left: 0; top: .137em; width: calc(100% - .02em); height: .727em; filter: contrast(1.2) saturate(1.3); }
+    .loader__slot .ch { opacity: 0; }
     .skip { position: absolute; top: 22px; right: 26px; padding: 5px 11px; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; background: none; color: #fff; cursor: pointer; }
 
     /* ---------- Nav ---------- */
@@ -86,8 +87,15 @@
     .frames__grid figure:last-child { grid-column: span 2; aspect-ratio: auto; position: relative; }
     .frames__grid figure:last-child img { position: absolute; inset: 0; } /* row height comes from its neighbour */
     .frames__grid figure { aspect-ratio: 16 / 10.5; border-radius: 14px; overflow: hidden; background: #1a1816; backface-visibility: hidden; }
-    /* Lens vignette over the window while the grid is on screen.
-       ponytail: no blur at the edges; a backdrop blur, or a filter on tiles that move every frame, roughly halves scroll FPS */
+    /* Lens corners, like looking through curved glass: a top and a bottom pane stay on the screen while copies of the outer photos
+       (assets/creative/lens: smeared along circles round the screen's centre, colours slightly split) move behind them.
+       The curved mask shows them in the corners only. Blurring live would halve scroll FPS. */
+    .glass { position: absolute; inset: 0 0 auto; height: 50vh; overflow: hidden; pointer-events: none; will-change: transform;
+      mask-image: radial-gradient(50% 100% at 50% var(--y), transparent 106%, #000 136%); }
+    .glass--t { --y: 100%; } .glass--b { --y: 0%; }
+    .glass__wall { position: absolute; perspective: 1400px; will-change: transform; }
+    .glass__wall img { position: absolute; border-radius: 14px; backface-visibility: hidden; will-change: transform; }
+    /* Lens vignette over the window while the grid is on screen */
     .lens { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .5s;
       background: radial-gradient(ellipse 72% 78% at 50% 50%, transparent 55%, rgba(0,0,0,.6) 100%); }
     .lens.is-on { opacity: 1; }
@@ -207,7 +215,7 @@
       .hero__fig { height: 70vh; }
       /* Phones: two columns of bigger tiles, not the desktop grid shrunk */
       .frames__grid { grid-template-columns: repeat(2, 1fr); gap: 6px; width: 108%; margin-left: -4%; }
-      .frames__grid figure { border-radius: 8px; }
+      .frames__grid figure, .glass__wall img { border-radius: 8px; }
       .frames__grid figure:last-child { aspect-ratio: 32 / 10.5; } /* alone on its row with 2 columns */
       .panel__inner { width: 92vw; } .panel__side { display: none; }
       .rail { --cw: min(62vw, calc((100vh - 240px) * 9 / 16)); } .rail__track { gap: 12px; } .rail__btn { width: 40px; }
@@ -546,10 +554,24 @@
     // Curved wall: each frame, move the camera to the viewport centre and set every tile on the convex surface.
     // Layout (unwarped tile centres) is measured once per resize, so a frame only writes styles, never reads layout.
     const wall = $('.frames'), grid = $('.frames__grid'), tiles = [...grid.children];
+    wall.insertAdjacentHTML('beforeend', ['t', 'b'].map(v => `<div class="glass glass--${v}" aria-hidden="true"><div class="glass__wall"></div></div>`).join(''));
+    const panes = [...wall.querySelectorAll('.glass')].map(el => ({ el, wall: el.firstChild }));
     let geo, camLast = NaN, onScreen = false;
     const measure = () => {
       geo = { top: wall.getBoundingClientRect().top + scrollY, cx: wall.clientWidth / 2, R: 2 * Math.max(innerWidth, innerHeight), y0: grid.offsetTop,
         c: tiles.map(t => [grid.offsetLeft + t.offsetLeft + t.offsetWidth / 2, grid.offsetTop + t.offsetTop + t.offsetHeight / 2]) };
+      // Behind each pane: the smeared copy of every outer tile, laid out exactly over the original
+      panes.forEach((p, j) => {
+        p.el.style.height = `${innerHeight / 2}px`;
+        p.wall.style.cssText = `left:${grid.offsetLeft}px;top:${grid.offsetTop}px;width:${grid.offsetWidth}px;height:${grid.offsetHeight}px`;
+        p.wall.innerHTML = tiles.map((t, i) => {
+          const dx = geo.c[i][0] - geo.cx, side = dx < 0 ? 'l' : 'r';
+          return Math.abs(dx) < t.offsetWidth * .15 ? '' : // middle column
+            `<img data-i="${i}" src="${FRAMES[i].src.replace('creative/', 'creative/lens/').replace('.webp', `-${side}${'tb'[j]}.webp`)}" alt="" fetchpriority="low" decoding="async"
+              style="left:${t.offsetLeft}px;top:${t.offsetTop}px;width:${t.offsetWidth}px;height:${t.offsetHeight}px">`;
+        }).join('');
+        p.imgs = [...p.wall.children].map(el => [el, +el.dataset.i]);
+      });
       camLast = NaN;
     };
     const bend = () => {
@@ -557,13 +579,23 @@
       if (!onScreen || cam === camLast) return;
       camLast = cam;
       grid.style.perspectiveOrigin = `50% ${cam - geo.y0}px`;
-      tiles.forEach((t, i) => {
-        const m = curve(geo.c[i][0] - geo.cx, geo.c[i][1] - cam, geo.R);
-        t.style.transform = `translate3d(${m.x}px,${m.y}px,${m.z}px) rotateY(${m.ry}rad) rotateX(${m.rx}rad)`;
+      const bent = geo.c.map(([x, y]) => { const m = curve(x - geo.cx, y - cam, geo.R); return `translate3d(${m.x}px,${m.y}px,${m.z}px) rotateY(${m.ry}rad) rotateX(${m.rx}rad)`; });
+      tiles.forEach((t, i) => { t.style.transform = bent[i]; });
+      panes.forEach((p, j) => {
+        const y = cam - (j ? 0 : innerHeight / 2); // the pane follows the screen, its photos stay with the page
+        p.el.style.transform = `translateY(${y}px)`;
+        p.wall.style.transform = `translateY(${-y}px)`;
+        p.wall.style.perspectiveOrigin = grid.style.perspectiveOrigin;
+        p.imgs.forEach(([el, i]) => {
+          const near = Math.abs(geo.c[i][1] - cam) < innerHeight;
+          el.style.visibility = near ? '' : 'hidden';
+          if (near) el.style.transform = bent[i];
+        });
       });
     };
     measure();
     ScrollTrigger.addEventListener('refresh', measure);
+    new ResizeObserver(measure).observe(wall); // the scrollbar appearing after the loader narrows the wall without a refresh
     ScrollTrigger.create({ trigger: wall, start: 'top bottom', end: 'bottom top', onToggle: s => { onScreen = s.isActive; camLast = NaN; } });
     gsap.ticker.add(bend);
     // Lens vignette only while the grid fills the screen
