@@ -54,6 +54,8 @@
     .hero__word { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; overflow: hidden;
       font: 400 24.6vw/1 var(--display); letter-spacing: -.012em; color: var(--ink); transform: scaleY(1.5); }
     .hero__word span { display: inline-block; }
+    /* Moved on every scroll frame: keep each as one ready-drawn layer instead of redrawing it */
+    .hero__card, .hero__fig, .frames__grid figure, .panel__inner { will-change: transform; }
     /* Figure box = the cut-out's shape; icon positions are % of it, so they stay tucked behind head and shoulders at any size */
     .hero__fig { position: absolute; left: 50%; bottom: 0; height: 86vh; aspect-ratio: 663 / 962; translate: -50% 0; }
     /* Black-and-white figure: the yellow, the app icons and the phone are the only colour (colour-pop on mono) */
@@ -73,13 +75,14 @@
     @keyframes bob { 50% { translate: 0 -8px; } }
 
     /* ---------- 3. Frames grid: one curved video wall ---------- */
-    /* One grid, one camera: .frames holds the perspective and JS keeps its origin on the viewport centre,
-       so every tile is seen from where the viewer actually is (curve.js places tiles on one convex surface) */
-    .frames { position: relative; padding: 10px 0; perspective: 1400px; background: var(--ink); overflow-x: clip; }
+    /* One grid, one camera: the grid holds the perspective and JS keeps its origin on the viewport centre,
+       so every tile is seen from where the viewer actually is (curve.js places tiles on one convex surface).
+       No preserve-3d: tiles never cross, and sorting 23 of them in one shared 3D scene more than halved scroll FPS. */
+    .frames { position: relative; padding: 10px 0; background: var(--ink); overflow-x: clip; }
     /* Every tile the same size; photos zoom to fill (object-fit: cover), framed by object-position.
        Wider than the screen because the curve pulls the outer columns in; the edges still bleed off like a lens. */
     .frames__grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      width: 112%; margin-left: -6%; transform-style: preserve-3d; }
+      width: 112%; margin-left: -6%; perspective: 1400px; }
     .frames__grid figure:last-child { grid-column: span 2; aspect-ratio: auto; position: relative; }
     .frames__grid figure:last-child img { position: absolute; inset: 0; } /* row height comes from its neighbour */
     .frames__grid figure { aspect-ratio: 16 / 10.5; border-radius: 14px; overflow: hidden; background: #1a1816; backface-visibility: hidden; }
@@ -108,13 +111,14 @@
     .panel__side b { font: 400 clamp(22px, 2.4vw, 46px)/.9 var(--display); color: #E3262E; }
     .panel__title { position: absolute; z-index: 1; left: 0; right: 0; bottom: 6%; text-align: center; }
     .panel__kicker { display: block; color: #fff; letter-spacing: .5em; margin-bottom: .4em; }
-    .panel__big { font: 400 clamp(40px, 7.4vw, 150px)/.9 var(--display); letter-spacing: .01em; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
+    .panel__big { font: 400 clamp(40px, 7.4vw, 150px)/.9 var(--display); letter-spacing: .01em; }
     .play { position: absolute; z-index: 2; left: 50%; top: 58%; translate: -50% -50%; width: clamp(44px, 3.6vw, 68px); aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; transition: scale .3s; }
     .play::before { content: ""; margin-left: 12%; border-left: 13px solid var(--ink); border-block: 8px solid transparent; }
     .panel__card:hover .play { scale: 1.12; }
     /* Reel rail: full-bleed sideways carousel. Native scroll-snap does the swiping; JS only sets --d (-1 left … 1 right of centre)
        per card, so side cards dim and turn away while the centred one faces you. */
-    .rail { --cw: min(430px, calc((100vh - 250px) * 9 / 16)); position: relative; width: 100vw; margin-left: calc(50% - 50vw); }
+    .rail { --cw: min(430px, calc((100vh - 250px) * 9 / 16)); position: relative; width: 100vw; margin-left: calc(50% - 50vw);
+      content-visibility: auto; contain-intrinsic-height: calc(var(--cw) * 16 / 9 + 24px); } /* skipped while off screen; 24px = the track's padding */
     .rail__track { position: relative; display: flex; gap: 30px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
       padding: 12px calc(50vw - var(--cw) / 2); scrollbar-width: none; cursor: grab; }
     .rail__track::-webkit-scrollbar { display: none; }
@@ -131,7 +135,7 @@
     .rail__btn--prev { left: calc(50% - var(--cw) / 2); }
     .rail__btn--next { left: calc(50% + var(--cw) / 2); }
     /* Photo strip: every photo the same height in its own shape: no crop, tilt or resize while it moves */
-    .rail--photo { --ph: min(660px, calc(100vh - 260px)); }
+    .rail--photo { --ph: min(660px, calc(100vh - 260px)); contain-intrinsic-height: calc(var(--ph) + 24px); }
     .rail--photo .rail__track { gap: 16px; padding-inline: 0; }
     .rail--photo .rail__slot { flex-basis: auto; }
     .rail--photo .reel { height: var(--ph); aspect-ratio: var(--ar); transform: none; opacity: 1; border-radius: 10px; }
@@ -175,7 +179,7 @@
     .about__bio { max-width: 62ch; font-size: clamp(13px, .95vw, 17px); opacity: .85; }
     .about__bio strong { font-weight: 600; }
     /* Scroll fill: words ahead of the reader are a faint smudge and sharpen into ink as the section scrolls past */
-    .fill-w { opacity: .14; filter: blur(3px); transition: opacity .45s, filter .45s; }
+    .fill-w { opacity: .14; filter: blur(3px); transition: opacity .45s; } /* only opacity eases: easing 40 blurs at once stutters */
     .fill-w.is-on { opacity: 1; filter: none; }
     .about__specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; margin: 34px 0 22px; padding-top: 18px; border-top: 1px solid rgba(11,10,9,.25); }
     .about__specs dt { opacity: .6; margin-bottom: 6px; }
@@ -418,16 +422,22 @@
   // one set to the same card in the middle copy. Cards may differ in width (photos), so positions are read per card.
   document.querySelectorAll('.rail').forEach(rail => {
     const track = $('.rail__track', rail), cards = [...track.children], [prev, next] = rail.querySelectorAll('.rail__btn');
-    const n = cards.length / 3, set = () => cards[n].offsetLeft - cards[0].offsetLeft;
-    const mid = c => c.offsetLeft + c.offsetWidth / 2, view = () => track.scrollLeft + track.clientWidth / 2;
-    const nearest = () => { const v = view(); return cards.reduce((a, c, i) => Math.abs(mid(c) - v) < Math.abs(mid(cards[a]) - v) ? i : a, 0); };
-    const centreOn = (i, behavior = reduced ? 'instant' : 'smooth') => track.scrollTo({ left: mid(cards[i]) - track.clientWidth / 2, behavior });
+    const n = cards.length / 3, tilts = !rail.classList.contains('rail--photo');
+    let mids, half; // card centres and half the window, measured once per resize so scrolling never waits on layout
+    const measure = () => { mids = cards.map(c => c.offsetLeft + c.offsetWidth / 2); half = track.clientWidth / 2; };
+    measure();
+    const set = () => mids[n] - mids[0], view = () => track.scrollLeft + half;
+    const nearest = () => { const v = view(); return mids.reduce((a, m, i) => Math.abs(m - v) < Math.abs(mids[a] - v) ? i : a, 0); };
+    const centreOn = (i, behavior = reduced ? 'instant' : 'smooth') => track.scrollTo({ left: mids[i] - half, behavior });
     let raf = 0, idle = 0, cur = n, aim = null, player = null, x0 = null, s0 = 0, moved = false;
     const stop = () => { player?.remove(); player = null; };
     const paint = () => {
       raf = 0; cur = nearest();
-      const v = view(), s = mid(cards[1]) - mid(cards[0]);
-      cards.forEach(c => c.style.setProperty('--d', Math.max(-1, Math.min(1, (mid(c) - v) / s)).toFixed(3)));
+      const v = view(), s = mids[1] - mids[0];
+      if (tilts) cards.forEach((c, i) => {
+        const d = Math.max(-1, Math.min(1, (mids[i] - v) / s)).toFixed(3);
+        if (c.d !== d) c.style.setProperty('--d', c.d = d);
+      });
       if (player && player.parentNode !== cards[cur]) stop(); // moved on to another card
     };
     const wrap = () => {
@@ -436,7 +446,7 @@
       if (cur < n || cur >= 2 * n) { track.scrollLeft += (cur < n ? 1 : -1) * set(); paint(); }
     };
     track.addEventListener('scroll', () => { raf ||= requestAnimationFrame(paint); clearTimeout(idle); idle = setTimeout(wrap, 150); }, { passive: true });
-    addEventListener('resize', () => { centreOn(cur, 'instant'); paint(); });
+    addEventListener('resize', () => { measure(); centreOn(cur, 'instant'); paint(); });
     centreOn(n, 'instant'); // start on the first card of the middle copy
     paint();
     // Quick repeated clicks add up: each one aims a card further than the last, stepping back a set before running out
@@ -536,7 +546,7 @@
     const wall = $('.frames'), grid = $('.frames__grid'), tiles = [...grid.children];
     let geo, camLast = NaN, onScreen = false;
     const measure = () => {
-      geo = { top: wall.getBoundingClientRect().top + scrollY, cx: wall.clientWidth / 2, R: 2 * Math.max(innerWidth, innerHeight),
+      geo = { top: wall.getBoundingClientRect().top + scrollY, cx: wall.clientWidth / 2, R: 2 * Math.max(innerWidth, innerHeight), y0: grid.offsetTop,
         c: tiles.map(t => [grid.offsetLeft + t.offsetLeft + t.offsetWidth / 2, grid.offsetTop + t.offsetTop + t.offsetHeight / 2]) };
       camLast = NaN;
     };
@@ -544,7 +554,7 @@
       const cam = scrollY + innerHeight / 2 - geo.top; // viewport centre in .frames coordinates
       if (!onScreen || cam === camLast) return;
       camLast = cam;
-      wall.style.perspectiveOrigin = `50% ${cam}px`;
+      grid.style.perspectiveOrigin = `50% ${cam - geo.y0}px`;
       tiles.forEach((t, i) => {
         const m = curve(geo.c[i][0] - geo.cx, geo.c[i][1] - cam, geo.R);
         t.style.transform = `translate3d(${m.x}px,${m.y}px,${m.z}px) rotateY(${m.ry}rad) rotateX(${m.rx}rad)`;
@@ -557,12 +567,12 @@
     // Lens vignette only while the grid fills the screen
     ScrollTrigger.create({ trigger: '.frames', start: 'top 35%', end: 'bottom 65%', toggleClass: { targets: '.lens', className: 'is-on' } });
 
-    // Work cards: blurred and small → sharp at centre → blurred out
+    // Work cards: small and faded → full at centre → fade out. No blur: blurring a full-width carousel on every frame froze the scroll
     document.querySelectorAll('.panel__inner').forEach(p => gsap.timeline({
       scrollTrigger: { trigger: p, start: 'top bottom', end: 'bottom top', scrub: true } })
-      .fromTo(p, { scale: .78, opacity: 0, filter: 'blur(14px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', ease: 'power1.out' })
+      .fromTo(p, { scale: .78, opacity: 0 }, { scale: 1, opacity: 1, ease: 'power1.out' })
       .to(p, { scale: 1, duration: .4 })
-      .to(p, { scale: .9, opacity: 0, filter: 'blur(12px)', ease: 'power1.in' }));
+      .to(p, { scale: .9, opacity: 0, ease: 'power1.in' }));
 
     gsap.from('.about__grid > *', { y: 60, opacity: 0, duration: 1, stagger: .15, ease: 'power3.out', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
     // About: the quote and bio write themselves word by word with the scroll; scrolling back un-writes them
