@@ -335,27 +335,28 @@
     // YouTube Shorts (youtube.com/@nsbforever) play inside the card. View counts as of Dec 2026.
     // fill: the clip is letterboxed inside its 9:16 frame, so zoom past the black bars (frame height ÷ picture height)
     // poster: a designed cover that already carries its title, so nothing is printed over it
+    // Short form is only the designed Aman Gupta series; every other Short goes in Reels + Shorts
     { id: 'shorts', nav: 'Short form', label: 'SHORT FORM', reels: [
       { ...yt('AJzA4-8L78k'), title: 'Aman Gupta: I just executed it better', img: '../assets/creative/yt-aman-1.webp', poster: true },
       { ...yt('IZzyTZpJdYQ'), title: 'Aman Gupta: don’t believe in the idea', img: '../assets/creative/yt-aman-2.webp', poster: true },
-      { ...yt('CqBp3l2g870'), title: 'Aman Gupta: try to fail', img: '../assets/creative/yt-aman-3.webp', poster: true },
-      { ...yt('gufywE8HBx4'), title: 'Pavaneswara · Power Star birthday edit', views: '6.2K' },
-      { ...yt('ACoQzX_OZ7w'), title: 'Jailer 3 · Diwali Edition', views: '5.9K', fill: 3.16 },
-      { ...yt('lFS6Z1X8uUs'), title: 'Tirumala at 4 AM', views: '3.6K', fill: 3.6 },
-      { ...yt('hIu54INcjW0'), title: 'Expo 2.0 · Riviera 2024, VIT', views: '3.3K' },
-      { ...yt('3mU5PrY3ubE'), title: 'Gotta put ’em under dirt', views: '1.9K', fill: 3.71 } ] },
+      { ...yt('CqBp3l2g870'), title: 'Aman Gupta: try to fail', img: '../assets/creative/yt-aman-3.webp', poster: true } ] },
     // Instagram reels (instagram.com/nsbforever_7) mixed with more YouTube Shorts. Instagram covers are saved locally:
     // its own image links expire after a few days. Those cards open Instagram.
     { id: 'reels', nav: 'Reels', label: 'REELS + SHORTS', tag: '[ Instagram + YouTube ]', reels: [
       { ...ig('DD8zEkjzJZs'), title: 'Tirumala', views: '1M' },
       { ...ig('DgPqr-xTaRG'), title: '7 down, 1 more to go', views: '333K' },
+      { ...yt('gufywE8HBx4'), title: 'Pavaneswara · Power Star birthday edit', views: '6.2K' },
       { ...yt('PhthXlNlfUE'), title: 'Pongal at VIT, Vellore', views: '2.2K' },
       { ...ig('DguoYHxz1L1'), title: 'VIT Vellore static shots', views: '12.3K' },
+      { ...yt('ACoQzX_OZ7w'), title: 'Jailer 3 · Diwali Edition', views: '5.9K', fill: 3.16 },
       { ...ig('DfZoJSfzTgi'), title: 'Following the trend', views: '7.6K' },
+      { ...yt('lFS6Z1X8uUs'), title: 'Tirumala at 4 AM', views: '3.6K', fill: 3.6 },
       { ...yt('IdAb9_EwDYc'), title: '2026 was a hell of a year', views: '1.2K', fill: 3.16 },
       { ...ig('DgzyjGmR9xR'), title: 'Wanted for crimes against common sense', views: '7.5K' },
+      { ...yt('hIu54INcjW0'), title: 'Expo 2.0 · Riviera 2024, VIT', views: '3.3K' },
       { ...ig('DhFwUb9xGUo'), title: 'Tirumala · heaven on earth', views: '5K' },
       { ...yt('FRUKtnu1yGA'), title: 'Peace', views: '2K' },
+      { ...yt('3mU5PrY3ubE'), title: 'Gotta put ’em under dirt', views: '1.9K', fill: 3.71 },
       { ...ig('DgfKXTlxOhd'), title: 'Cooked?', views: '3.1K' },
       { ...yt('lbBa3juZAUU'), title: 'Khaleja · re-release', views: '2.3K' },
       { ...ig('DUk2gDDkR0U'), title: 'Master of none', views: '3.2K' } ],
@@ -371,14 +372,15 @@
     .map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('');
   $('.frames').innerHTML = `<div class="frames__grid">${FRAMES
     .map(p => `<figure><img src="${p.src}" style="object-position:${p.pos}" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div>`;
+  const loops = w => Math.ceil(17 / w.reels.length); // a short list repeats, so fast clicks never outrun it and show an empty edge
   $('.work').innerHTML = WORK.map(w => `
     <article class="panel${w.reels ? ' panel--rail' : ''}" id="${w.id}"><div class="panel__inner">
       <div class="panel__head"><h2 class="panel__label">${w.label}</h2>${w.tag ? `<span class="panel__tag mono">${w.tag}</span>` : ''}</div>
       ${w.reels ? `<div class="rail${w.reels[0].title ? '' : ' rail--photo'}">
         <button class="rail__btn rail__btn--prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-        <div class="rail__track" tabindex="0" aria-label="${w.label}: swipe or use the arrow keys">${[...w.reels, ...w.reels, ...w.reels].map((r, i) => {
-          // Three copies so the rail can loop; only the middle copy is reachable by keyboard and screen readers
-          const clone = i < w.reels.length || i >= 2 * w.reels.length;
+        <div class="rail__track" tabindex="0" aria-label="${w.label}: swipe or use the arrow keys">${Array(3 * loops(w)).fill(w.reels).flat().map((r, i) => {
+          // Copies so the rail can loop; only the one it starts on is reachable by keyboard and screen readers
+          const n = w.reels.length, clone = Math.floor(i / n) !== loops(w);
           return `
           <div class="rail__slot"${clone ? ' aria-hidden="true"' : ''}><a class="reel${r.poster ? ' reel--poster' : ''}" href="${r.href}"${r.yt ? ` data-yt="${r.yt}"` : ''}${r.ratio ? ` style="--ar:${r.ratio}"` : ''} target="_blank" rel="noopener" draggable="false"${clone ? ' tabindex="-1"' : ''} aria-label="${r.title ? `Watch ${r.title} on ${r.site}` : `Photo ${i % w.reels.length + 1}, full size`}">
             <img src="${r.img}" alt="" loading="lazy" draggable="false"${r.fill ? ` style="scale:${r.fill}"` : ''}>${r.views ? `
