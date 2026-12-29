@@ -164,20 +164,39 @@ export function initScroll({ motion }) {
   gsap.to('.hero__photo img', { yPercent: 10, scale: 1.05, ease: 'none', scrollTrigger: heroScroll });
   gsap.to(['.hero__intro', '.hero__side'], { y: -80, autoAlpha: 0.15, ease: 'none', scrollTrigger: { ...heroScroll, start: 'top+=10% top' } });
 
-  /* ---------- Projects: 3D cascade into the grid ----------
-     Each card tips up from below (rotateX + rise + fade); cards further right in a row
-     finish slightly later, so a row lands left → right. Reversed when scrolling up. */
-  gsap.utils.toArray('.project').forEach((card, i) => {
-    const lag = (i % 3) * 7;
-    gsap.fromTo(card, { y: 80, rotateX: -18, autoAlpha: 0, transformPerspective: 1200 }, {
-      y: 0, rotateX: 0, autoAlpha: 1, ease: 'power2.out',
-      scrollTrigger: { trigger: card, start: 'top 98%', end: `top ${68 - lag}%`, scrub: 0.6 },
-    });
-    gsap.to(card, {
-      y: -50, rotateX: 12, autoAlpha: 0, ease: 'power2.in', immediateRender: false,
-      scrollTrigger: { trigger: card, ...EXIT },
-    });
+  /* ---------- Staggered reveals: project cards and skill chips ----------
+     These play on a timer once their block is on screen: adding .is-in starts the CSS
+     animations (animations.css), --d is the card's turn in its row. Scrolling back up
+     past them resets it, so they play again on the way down. */
+  ScrollTrigger.batch('.project__card', {
+    start: 'top 92%',
+    onEnter: (cards) => cards.forEach((card, i) => {
+      card.style.setProperty('--d', `${i * 0.12}s`);
+      card.classList.add('is-in');
+    }),
+    onLeaveBack: (cards) => cards.forEach((card) => card.classList.remove('is-in')),
   });
+  qsa('.skill-group').forEach((group) => ScrollTrigger.create({
+    trigger: group,
+    start: 'top bottom',
+    onEnter: () => group.classList.add('is-in'),
+    onLeaveBack: () => group.classList.remove('is-in'),
+  }));
+  // Cards still float out at the top (on the <li>, so it never fights the card's own animation)
+  qsa('.project').forEach((el) => gsap.to(el, {
+    y: -50, autoAlpha: 0, ease: 'power2.in', immediateRender: false,
+    scrollTrigger: { trigger: el, ...EXIT },
+  }));
+
+  /* ---------- Quote: the words light up one by one as it scrolls through ---------- */
+  const quote = qs('[data-words]');
+  if (quote) {
+    splitText(quote);
+    gsap.fromTo(qsa('.split__word', quote), { opacity: 0.2 }, {
+      opacity: 1, ease: 'none', stagger: 0.1,
+      scrollTrigger: { trigger: quote, start: 'top 88%', end: 'top 55%', scrub: 0.4 },
+    });
+  }
 
   /* ---------- Experience pipeline: draw the line, light nodes, pop cards, move packets ---------- */
   if (pipeline) {

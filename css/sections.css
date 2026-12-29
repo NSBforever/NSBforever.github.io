@@ -235,7 +235,7 @@ main, .footer { position: relative; z-index: 1; }
 
 /* ==========================================================================
    HERO
-   Layers (back → front): fallback gradient, giant word, WebGL canvas, photo, text
+   Layers (back → front): fallback gradient, WebGL silk, giant word, photo, text
    ========================================================================== */
 .hero {
   position: relative;
@@ -245,7 +245,7 @@ main, .footer { position: relative; z-index: 1; }
 }
 
 /* Grainy gradient behind the hero: soft mint light over deep green pools, with film grain.
-   Pure CSS (no JS), so it is also the whole hero background on phones and low-end devices. */
+   Pure CSS: it shows until the WebGL silk is ready, and instead of it where WebGL isn't available. */
 .hero__fallback {
   position: absolute;
   inset: 0;
@@ -257,6 +257,14 @@ main, .footer { position: relative; z-index: 1; }
     radial-gradient(24% 28% at 96% 96%, rgba(245, 218, 191, 0.10), transparent 70%),
     linear-gradient(180deg, transparent 60%, var(--bg) 100%),
     var(--bg);
+}
+/* Animated silk, drawn over the gradient by js/hero-gl.js */
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
 }
 .hero__fallback::after {
   content: '';
@@ -487,7 +495,6 @@ main, .footer { position: relative; z-index: 1; }
 @media (max-width: 1023px) { .projects__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .projects__grid { grid-template-columns: minmax(0, 1fr); } }
 
-.project { perspective: 1200px; }
 .project__card {
   --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
   position: relative;
@@ -498,18 +505,14 @@ main, .footer { position: relative; z-index: 1; }
   padding: 10px 10px 20px;
   background: var(--surface);
   border: 1px solid var(--line);
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transform-style: preserve-3d;
-  transition: transform 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out), border-color 0.4s;
 }
-.project__card.is-tilting { transition: transform 0.12s linear, box-shadow 0.6s var(--ease-out); }
 .project__card:hover { box-shadow: 0 30px 60px -30px rgba(245, 218, 191, 0.45); }
 
 .project__media {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #000;
+  background: var(--surface);
   border: 1px solid var(--line);
 }
 .project__media img {
@@ -525,7 +528,6 @@ main, .footer { position: relative; z-index: 1; }
   align-items: center;
   gap: 16px;
   padding: 6px 8px 0;
-  transform: translateZ(30px);   /* lifts the text off the card when tilted */
 }
 .project__num {
   font-family: var(--font-display);
@@ -551,9 +553,8 @@ main, .footer { position: relative; z-index: 1; }
   padding-inline: 8px;
   font-size: 0.88rem;
   color: #BBAE9A;
-  transform: translateZ(20px);
 }
-.project .tags { padding-inline: 8px; transform: translateZ(20px); }
+.project .tags { padding-inline: 8px; }
 .project__links {
   display: flex;
   gap: 20px;

@@ -6,6 +6,7 @@ import { content } from './content.js';
 import { renderAll } from './render.js';
 import { initInteractions } from './interactions.js';
 import { initScroll } from './scroll.js';
+import { initHeroGL } from './hero-gl.js';
 import { runIntro } from './intro.js';
 import { syncProjects } from './github.js';
 
@@ -35,7 +36,10 @@ safely('Interactions', () => initInteractions({ motion: !reducedMotion, finePoin
 // 3. Scroll-triggered animations (falls back to static if needed)
 safely('Scroll animations', () => initScroll({ motion: !reducedMotion }));
 
-// 4. Bubble intro loader (zooms into the page), then the hero entrance plays
+// 4. WebGL silk behind the hero (the CSS gradient stays if WebGL isn't available)
+safely('Hero background', () => initHeroGL({ finePointer }));
+
+// 5. Bubble intro loader (zooms into the page), then the hero entrance plays
 runIntro({ motion: !reducedMotion })
   .catch((err) => console.warn('Intro skipped:', err))
   .then(() => Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1200))]))

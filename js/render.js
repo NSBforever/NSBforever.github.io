@@ -28,6 +28,8 @@ const ICONS = {
   pen: '<path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/>',
   code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V6a2 2 0 0 1 2-2h9v1"/>',
+  tick: '<path d="M5 12.5l5 5L19 7"/>',
   send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
@@ -75,7 +77,7 @@ function renderHero(c) {
     .join('');
   const stats = h.stats
     .map(
-      (s) => `<li class="stat">
+      (s, n) => `<li class="stat" data-intro style="--delay:${(1.4 + n * 0.1).toFixed(1)}s">
         <span class="stat__num" data-count="${s.value}" data-suffix="${esc(s.suffix)}">${s.value.toLocaleString()}${esc(s.suffix)}</span>
         <span class="stat__label">${s.label.map(esc).join('<br>')}</span>
       </li>`,
@@ -84,6 +86,7 @@ function renderHero(c) {
 
   return `
     <div class="hero__fallback" aria-hidden="true"></div>
+    <canvas class="hero__canvas" aria-hidden="true"></canvas>
     <div class="hero__bgword" aria-hidden="true">
       <span class="hero__word" data-fit>${word}</span>
     </div>
@@ -93,14 +96,14 @@ function renderHero(c) {
       </figure>
       <div class="hero__intro">
         <p class="hero__hello" data-intro style="--delay:1s">${esc(h.hello)}</p>
-        <h1 class="hero__name" id="hero-name" data-intro style="--delay:1.05s">${h.name.map(esc).join(' <br>')}</h1>
+        <h1 class="hero__name" id="hero-name">${h.name.map((line, n) => `<span class="hero__line"><span class="hero__rise" style="--delay:${(1 + n * 0.12).toFixed(2)}s">${esc(line)}</span></span>`).join(' ')}</h1>
         <p class="hero__role" data-intro style="--delay:1.15s">${esc(h.role)}</p>
         <p class="hero__lead" data-intro style="--delay:1.25s">${esc(h.lead)}</p>
         <p class="hero__loc" data-intro style="--delay:1.35s">${icon('globe')}${esc(h.location)}</p>
       </div>
       <div class="hero__side">
         <p class="hero__badge" data-intro style="--delay:1.3s"><span class="hero__badge-mark" aria-hidden="true">${icon('sparkle')}</span>${esc(h.badge)}</p>
-        <ul class="stats" role="list" data-intro style="--delay:1.45s">${stats}</ul>
+        <ul class="stats" role="list">${stats}</ul>
       </div>
     </div>`;
 }
@@ -248,7 +251,7 @@ function renderAbout(c) {
       (g, gi) => `<div class="skill-group" data-group="${gi}" tabindex="0" aria-label="${esc(g.name)}: ${g.items.map((s) => esc(s.name)).join(', ')}">
         <p class="skill-group__hub"><span class="skill-group__pin" aria-hidden="true"></span>${esc(g.name)}</p>
         <ul class="skill-group__chips" role="list">${g.items
-          .map((s) => `<li class="chip">${logo(s.icon, 'chip__logo')}<span class="chip__name">${esc(s.name)}</span></li>`)
+          .map((s, k) => `<li class="chip" style="--k:${k}">${logo(s.icon, 'chip__logo')}<span class="chip__name">${esc(s.name)}</span></li>`)
           .join('')}</ul>
       </div>`,
     )
@@ -275,7 +278,7 @@ function renderAbout(c) {
       <aside class="quote" aria-label="Quote">
         <figure>
           ${icon('quote').replace('class="icon', 'class="icon quote__mark')}
-          <blockquote class="quote__text" data-reveal><p>${esc(q.text)}</p></blockquote>
+          <blockquote class="quote__text"><p data-words>${esc(q.text)}</p></blockquote>
           <figcaption class="quote__sig" data-reveal>${esc(q.signature)}</figcaption>
         </figure>
         <a class="quote__cta" href="${esc(q.cta.href)}"><span data-scramble>${esc(q.cta.label)}</span>${icon('sparkle')}</a>
@@ -285,7 +288,9 @@ function renderAbout(c) {
 
 function renderContact(c) {
   const k = c.contact;
-  // Glass cards: heading + short note, the whole card links to the site
+  // Glass cards: heading + short note, the whole card links to the site.
+  // The email card has a copy button where the others have an arrow (initCopy in interactions.js)
+  const isEmail = (s) => s.href.startsWith('mailto:');
   const socials = k.socials
     .map(
       (s) => `<li>
@@ -293,10 +298,11 @@ function renderContact(c) {
           <span class="social__icon" aria-hidden="true">${icon(s.icon)}</span>
           <span class="social__text">
             <span class="social__title" data-scramble>${esc(s.title)}</span>
-            <span class="social__note">${esc(s.note)}</span>
+            <span class="social__note"${isEmail(s) ? ' aria-live="polite"' : ''}>${esc(s.note)}</span>
           </span>
-          <span class="social__arrow" aria-hidden="true">${icon('arrow')}</span>
+          ${isEmail(s) ? '' : `<span class="social__arrow" aria-hidden="true">${icon('arrow')}</span>`}
         </a>
+        ${isEmail(s) ? `<button class="social__copy" type="button" data-copy="${esc(s.href.slice(7))}" aria-label="Copy email address">${icon('copy')}${icon('tick')}</button>` : ''}
       </li>`,
     )
     .join('');

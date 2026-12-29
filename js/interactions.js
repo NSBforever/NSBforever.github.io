@@ -102,14 +102,60 @@ function initTopbar() {
 
   const links = qsa('.topbar__nav a[href^="#"]');
   const sections = links.map((a) => qs(a.getAttribute('href'))).filter(Boolean);
+
+  // One underline slides between the links (.topbar__nav ul::after): it follows the pointer
+  // or keyboard focus, then returns to the current section
+  const list = qs('.topbar__nav ul', bar);
+  let current = null;
+  const underline = (a) => {
+    if (a) {
+      const { x, w } = offsetWithin(a, list);
+      list.style.setProperty('--ink-x', `${x}px`);
+      list.style.setProperty('--ink-w', w);
+    }
+    list.classList.toggle('has-ink', !!a);
+  };
+  links.forEach((a) => {
+    a.addEventListener('pointerenter', () => underline(a));
+    a.addEventListener('focus', () => underline(a));
+    a.addEventListener('blur', () => underline(current));
+  });
+  list.addEventListener('pointerleave', () => underline(current));
+  addEventListener('resize', () => underline(current));
+
   if (!('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === `#${entry.target.id}`)));
+      const link = links.find((a) => a.getAttribute('href') === `#${entry.target.id}`);
+      if (entry.isIntersecting) current = link;
+      else if (current === link) current = null; // e.g. back up in the hero, which has no link
     });
+    links.forEach((a) => a.setAttribute('aria-current', String(a === current)));
+    underline(current);
   }, { rootMargin: '-45% 0px -50% 0px' }); // a thin band across the middle of the screen
   sections.forEach((s) => io.observe(s));
+}
+
+/* ==========================================================================
+   COPY BUTTON — copies the email, then shows a tick and says so for a moment
+   ========================================================================== */
+function initCopy() {
+  qsa('[data-copy]').forEach((btn) => {
+    const note = qs('.social__note', btn.parentElement);
+    const original = note.textContent;
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(btn.dataset.copy); } catch { ok = false; }
+      clearTimeout(timer);
+      btn.classList.toggle('is-done', ok);
+      note.textContent = ok ? 'Copied to clipboard' : 'Couldn’t copy, select it by hand';
+      timer = setTimeout(() => {
+        btn.classList.remove('is-done');
+        note.textContent = original;
+      }, 1800);
+    });
+  });
 }
 
 /* ==========================================================================
@@ -392,6 +438,7 @@ export function initInteractions({ motion, finePointer }) {
   initProgress();
   initCounters({ motion });
   initCircuit();
+  initCopy();
   if (motion) {
     initScramble();
     initRipple();
