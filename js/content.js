@@ -90,13 +90,11 @@ export const content = {
   hero: {
     // The giant word behind the photo (decorative; screen readers get the name below)
     bigWord: 'Portfolio',
-    hello: "Hi, I'm",
+    hello: 'Hello, I’m',
     // Your name in the left column, one entry per line
     name: ['Nagi Reddy', 'SaiBaba'],
     role: 'Full-Stack Developer',
     lead: 'I build the tools I wish existed, then I ship them: DiskFrame, a Windows gallery that browses photos and videos straight off any drive, and Stashley, a bookmark library that sorts itself.',
-    // Small note with a sparkle, right of the photo
-    badge: 'Desktop and web apps in TypeScript, React, Electron and Rust.',
     location: 'Full-stack · Desktop · Web · Video',
     photo: {
       // Background removed, so the page shows through around you
@@ -274,7 +272,7 @@ export const content = {
 
   /* ---------- Footer ---------- */
   footer: {
-    note: 'Nagi Reddy SaiBaba · Design by Dheeraj Alahari',
+    note: 'Nagi Reddy SaiBaba',
     links: [
       { label: 'GitHub', href: GITHUB },
       { label: 'LinkedIn', href: LINKEDIN },

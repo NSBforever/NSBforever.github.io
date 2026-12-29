@@ -212,7 +212,6 @@ main, .footer { position: relative; z-index: 1; }
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.topbar__status .icon { width: 14px; height: 14px; color: var(--accent); }
 .topbar__pulse {
   width: 7px; height: 7px;
   border-radius: 50%;
@@ -348,21 +347,23 @@ main, .footer { position: relative; z-index: 1; }
   align-self: end;
   padding-bottom: clamp(32px, 6vh, 64px);
 }
-/* "Hi, I'm": editorial serif italic tucked over the top-left of the name */
+/* Greeting: a quiet line above the name, led in by a short rule that draws itself (animations.css) */
 .hero__hello {
-  position: relative;
-  z-index: 1;
-  margin: 0 0 -0.12em 0.05em;
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  font-style: italic;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  font-size: clamp(1.15rem, 1.5vw, 1.45rem);
   font-weight: 400;
-  font-size: clamp(2rem, 3.2vw, 3.1rem);
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: #fff;
-  rotate: -4deg;
-  transform-origin: 0 100%;
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+}
+.hero__hello::before {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: currentColor;
 }
 .hero__name {
   font-family: var(--font-display);
@@ -401,7 +402,7 @@ main, .footer { position: relative; z-index: 1; }
 }
 .hero__loc .icon { color: var(--accent); }
 
-/* Right column: the sparkle note at mid-height, the stats stacked at the bottom */
+/* Right column: the stats, stacked at the bottom */
 .hero__side {
   grid-area: side;
   position: relative;
@@ -412,28 +413,6 @@ main, .footer { position: relative; z-index: 1; }
   justify-content: flex-end;
   padding-bottom: clamp(32px, 6vh, 64px);
 }
-.hero__badge {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  max-width: 260px;
-  margin-bottom: clamp(48px, 12vh, 140px);
-  font-size: 0.82rem;
-  line-height: 1.5;
-  color: #E3D7C5;
-}
-.hero__badge-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  border: 1px solid rgba(245, 218, 191, 0.45);
-  background: var(--bordo);
-  color: #fff;
-}
-.hero__badge-mark .icon { width: 18px; height: 18px; }
 
 .stats { list-style: none; }
 .stat {
@@ -472,7 +451,6 @@ main, .footer { position: relative; z-index: 1; }
   .hero__photo { width: min(100%, 480px); margin-top: calc(var(--word-size, 90px) * 0.8); margin-bottom: 0; }
   .hero__intro { margin-top: -16%; padding-bottom: 28px; }
   .hero__side { padding-bottom: 48px; }
-  .hero__badge { max-width: none; margin-bottom: 28px; }
   .stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -900,7 +878,6 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   line-height: 1.15;
   text-transform: uppercase;
 }
-.contact__title .icon { width: 22px; height: 22px; margin-top: 0.5em; color: var(--accent); }
 .contact__text { margin-top: 20px; max-width: 36ch; color: #BBAE9A; font-size: 0.92rem; }
 
 .btn-cta {
@@ -1340,7 +1317,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
    one sans for text (Inter), tight film-title type, weights 400–600, small radii
    (4–8px, no pills), zero shadows, uppercase micro-labels, and dark scenes that
    alternate with a cream reading band. Kept on purpose: the PORTFOLIO poster word,
-   the serif "Hi, I'm" and the script signature.
+   and the script signature.
    ========================================================================== */
 
 /* ---------- Type ---------- */
@@ -1364,6 +1341,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
   line-height: 0.95;
   letter-spacing: -0.045em;
   text-transform: none;
+  white-space: nowrap; /* "Nagi Reddy" stays on one line, whatever the column width */
 }
 .hero__role {
   font-size: clamp(0.85rem, 1.1vw, 0.95rem);
@@ -1402,7 +1380,7 @@ a.cert:hover .cert__name, a.cert:focus-visible .cert__name { color: var(--accent
 .project__card, .pipeline__card, .social { border-radius: 8px; }
 .project__media { border-radius: 6px; }
 .chip, .tag { border-radius: 4px; }
-.icon-btn, .btn-cta__circle, .social__icon, .edu__badge, .cert__logo, .hero__badge-mark { border-radius: 6px; }
+.icon-btn, .btn-cta__circle, .social__icon, .edu__badge, .cert__logo { border-radius: 6px; }
 .pipeline__node { border-radius: 6px; }
 
 /* ---------- Zero shadows, no sheen, no glow ---------- */

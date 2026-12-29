@@ -21,7 +21,6 @@ const tags = (list) =>
 /* ---------- inline SVG icons (stroke icons inherit currentColor) ---------- */
 const ICONS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-  sparkle: '<path fill="currentColor" stroke="none" d="M12 1c.7 5.4 2.6 8.7 11 11-8.4 2.3-10.3 5.6-11 11-.7-5.4-2.6-8.7-11-11 8.4-2.3 10.3-5.6 11-11z"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
@@ -62,7 +61,7 @@ function renderTopbar(c) {
       <ul role="list">${c.nav.map((n) => `<li><a href="${esc(n.href)}">${esc(n.label)}</a></li>`).join('')}</ul>
     </nav>
     <div class="topbar__right">
-      <p class="topbar__status"><span class="topbar__pulse" aria-hidden="true"></span>${esc(status)}${icon('sparkle')}</p>
+      <p class="topbar__status"><span class="topbar__pulse" aria-hidden="true"></span>${esc(status)}</p>
     </div>`;
 }
 
@@ -102,7 +101,6 @@ function renderHero(c) {
         <p class="hero__loc" data-intro style="--delay:1.35s">${icon('globe')}${esc(h.location)}</p>
       </div>
       <div class="hero__side">
-        <p class="hero__badge" data-intro style="--delay:1.3s"><span class="hero__badge-mark" aria-hidden="true">${icon('sparkle')}</span>${esc(h.badge)}</p>
         <ul class="stats" role="list">${stats}</ul>
       </div>
     </div>`;
@@ -180,7 +178,7 @@ function renderExperience(c) {
   const endSide = e.items.length % 2 ? 'right' : 'left';
   const end = `
       <li class="pipeline__stage pipeline__stage--end" data-side="${endSide}">
-        <span class="pipeline__node" aria-hidden="true">${icon('sparkle')}</span>
+        <span class="pipeline__node" aria-hidden="true">${pad(e.items.length + 1)}</span>
         <div class="pipeline__card">
           <div style="--k:0">
             <p class="eyebrow pipeline__label">${esc(e.end.label)}</p>
@@ -281,7 +279,7 @@ function renderAbout(c) {
           <blockquote class="quote__text"><p data-words>${esc(q.text)}</p></blockquote>
           <figcaption class="quote__sig" data-reveal>${esc(q.signature)}</figcaption>
         </figure>
-        <a class="quote__cta" href="${esc(q.cta.href)}"><span data-scramble>${esc(q.cta.label)}</span>${icon('sparkle')}</a>
+        <a class="quote__cta" href="${esc(q.cta.href)}"><span data-scramble>${esc(q.cta.label)}</span>${icon('arrow')}</a>
       </aside>
     </div>`;
 }
@@ -311,7 +309,7 @@ function renderContact(c) {
   return `
     <div class="container contact__grid" data-scene>
       <div>
-        <h2 class="contact__title" id="contact-title"><span data-split>${k.title.map(esc).join(' ')}</span>${icon('sparkle')}</h2>
+        <h2 class="contact__title" id="contact-title"><span data-split>${k.title.map(esc).join(' ')}</span></h2>
         <p class="contact__text" data-reveal>${esc(k.text)}</p>
         <a class="btn-cta" ${linkAttrs(k.cta.href)} data-magnetic>
           <span class="btn-cta__circle" aria-hidden="true">${icon('arrow')}</span><span data-scramble>${esc(k.cta.label)}</span>

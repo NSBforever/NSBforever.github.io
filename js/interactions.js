@@ -393,7 +393,7 @@ function initCircuit() {
    Sizes the giant name so it spans the hero's width exactly, whatever the font
    or screen. On narrow screens, where one line would be too small, the two words
    stack and each line is fitted instead. The size is exposed on the hero as
-   --word-size so the "Hi, I'm" script and the photo/text offsets can follow it.
+   --word-size so the photo/text offsets can follow it.
    ========================================================================== */
 function initHeroFit() {
   const hero = qs('.hero');
